@@ -1,1 +1,98 @@
+# HackNITR 8.0 website foundation
 
+Next.js App Router, TypeScript (strict mode), Tailwind CSS 4, and npm. Node.js 24 or newer is required. This phase establishes structure and editable content, with a deliberately neutral rendered page. No artwork, animation library, CMS, database, or registration backend is included.
+
+## Run locally
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. On Windows with PowerShell script restrictions, use `npm.cmd` in place of `npm`.
+
+```sh
+npm run check
+npm run build
+npm start
+```
+
+`check` runs ESLint, Next.js route type generation, TypeScript, and content-integrity tests. `build` verifies prerendering. `start` serves the production build. Commit package-lock.json and use `npm ci` for reproducible installations.
+
+Dependency note: the registry currently contains Babel 7.29.17 dependencies requesting unpublished companion packages. Temporary overrides keep the Babel toolchain on the available 7.29.7 release. Remove these overrides once upstream resolves the missing releases, then rerun installation, checks, and build.
+
+## Information architecture
+
+The main experience is `/`, in this order:
+
+1. Header: text wordmark, concise section navigation, registration destination.
+2. Hero: name, positioning, date/venue/format placeholders, registration, exploration link.
+3. Overview: event introduction and participation context.
+4. Tracks: confirmed themes or problem areas.
+5. Prizes and participant benefits.
+6. Schedule.
+7. Sponsors and partners.
+8. FAQ, using native keyboard-accessible disclosure elements.
+9. Final registration invitation.
+10. Footer: contact, official socials, policies.
+
+`/code-of-conduct` is a clearly labeled pending policy page, not an invented policy. A custom not-found page provides a route home. Additional routes should have a clear need, such as a long approved policy; event content stays on the home page.
+
+## Files and component hierarchy
+
+```text
+src/
+  app/
+    layout.tsx                  Metadata, skip link, header, main, footer
+    page.tsx                    Static home route
+    globals.css                 Neutral responsive foundation and motion preference
+    code-of-conduct/page.tsx     Static policy route
+    not-found.tsx
+  components/
+    home-page.tsx               Typed section registry and page composition
+    layout/                    SiteHeader, SiteFooter
+    sections/                  Hero, overview, tracks, prizes, schedule,
+                               sponsors, FAQ, registration
+    ui/                        Section wrapper, RegistrationLink
+  config/sections.ts           Page order, section titles, visibility, navigation
+  content/event.ts             Event details and all editable event collections
+  content/code-of-conduct.ts   Policy copy and publication status
+  types/content.ts            Typed content contracts
+tests/content.test.mjs         Navigation, content IDs, URLs, schedule integrity
+```
+
+The layout owns the only `main` landmark. HomePage renders sections in configuration order. Hero owns the home page's single `h1`; the shared Section wrapper gives remaining sections an `h2` and accessible label. Section content may use `h3`. Components are Server Components; native FAQ disclosure needs no custom client JavaScript.
+
+## Editing content and sections
+
+Edit `src/content/event.ts` for event facts, CTA destinations, overview, tracks, prizes, benefits, schedule, sponsors, FAQs, contact, socials, and canonical site origin. Unknown values are `null`; unknown collections are empty arrays. The UI shows explicit announcement placeholders instead of fake dates, amounts, people, sponsor names, or logos. Do not put placeholder URLs in link fields. Registration becomes a real link in all three placements when `event.registration.url` is set.
+
+Edit `src/config/sections.ts` to reorder entries, change headings/nav labels, or set `enabled: false`. Navigation is derived from enabled entries. Keep exactly one enabled hero so the home page retains an `h1`. The hero exploration destination follows an enabled content section. To add a new section, extend `SectionId`, add its component to the registry in `home-page.tsx`, and add its configuration entry. Removing an entry or disabling it needs no component changes.
+
+Content contracts include stable IDs for collections, separate prize/benefit models, sponsor relationship/tier and optional approved local logo metadata, and schedule timestamps with explicit time-zone offsets. Schedule timestamps initially render as ISO values; human-readable localization belongs to the visual phase. Sponsor names currently render as text; logo layout belongs to that phase too. FAQ answers are plain text; no raw HTML is accepted.
+
+## Accessibility and visual handoff
+
+The foundation includes semantic landmarks, a keyboard skip link, visible focus outlines, native FAQ controls, wrapping navigation, responsive page width, system fonts, and reduced-motion CSS. Registration placeholders are plain text rather than misleading clickable controls. Future work must preserve keyboard access, readable contrast, sensible heading order, image alternative text, and usable layouts at small widths and increased text size. Browser and assistive-technology validation should accompany the visual phase.
+
+Creative direction for the next phase: an Indian open-world game atmosphere with restrained truck-art influences. Preserve spacious composition and clear hierarchy. Introduce occasional illustrated cityscapes, street signage, transport, and small gaming details; keep decorative motifs sparse. Reference images guide the direction rather than define an exact layout. No reference artwork is reproduced in this foundation.
+
+## Traffic and deployment
+
+Plan for at least 10,000–15,000 total visitors. Both public routes prerender at build time; `dynamic = "error"` catches accidental introduction of request-time rendering. Serve the production Next.js build on a host/CDN that caches prerendered pages and fingerprinted assets. Never serve production traffic with `next dev`. No database queries, API calls, registration writes, remote fonts, or custom client components run for page content.
+
+Total visitors do not specify peak concurrency. Confirm registration-opening bursts and hosting bandwidth before launch; measure the final illustrated site on mobile networks and run a burst test against the deployed environment. No production-capacity guarantee or load-test result is implied by this scaffold. Keep later artwork compressed, reserve image dimensions, lazy-load below-fold media, and add animation dependencies only if needed. The external registration provider must be assessed separately.
+
+Static generation follows the [Next.js App Router guidance](https://nextjs.org/docs/app/getting-started/server-and-client-components); Tailwind uses its [official PostCSS integration](https://tailwindcss.com/docs/installation/using-postcss).
+
+## Organizer content still needed
+
+- Approved dates, venue/location, event format, and schedule with time zone.
+- Official registration URL, opening/closing dates, eligibility, team rules, and fees if applicable.
+- Confirmed tracks/problem statements, prize categories/amounts, and participant benefits.
+- Approved sponsor/partner names, tiers, official URLs, and logo assets with permission.
+- Official contact email, social URLs, production domain, and approved event/logo assets.
+- Approved code of conduct, reporting contacts/process, and any relevant privacy/other policies.
+- Final overview and FAQ answers once event rules are confirmed.
+
+Set the canonical origin before adding canonical links, sitemap/robots metadata, social preview images, or Event structured data. Those are deferred to avoid publishing fabricated URLs or event facts.
