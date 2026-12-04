@@ -1,6 +1,6 @@
 # Project Lucia
 
-A minimal, modular starting point using Next.js App Router, React, strict TypeScript, and Tailwind CSS 4. The home route is intentionally blank so contributors can build the frontend from scratch.
+A minimal, modular starting point using Next.js App Router, React, strict TypeScript, and Tailwind CSS 4. The home and event pages are placeholders with shared navigation.
 
 ## Getting started
 
@@ -35,7 +35,8 @@ Empty folders contain `.gitkeep` files so the structure survives a clone. Remove
 
 ## Building on the starter
 
-- Start the home page in `src/app/page.tsx`; add other routes with `src/app/<route>/page.tsx`.
+- Replace the home placeholder in `src/app/page.tsx`; add other pages with `src/app/<route>/page.tsx`. Give each page a metadata title and one `<main>`.
+- Add new destinations to `src/config/routes.ts`. Entries appear in the footer in declaration order; set `header: true` to also include them in the header. Set `external: true` for links outside the site, which do not need a local page.
 - Keep route files thin. Put feature-specific implementation in `src/features/<feature>/`, with its components, logic, and types together.
 - Move code into shared folders only when multiple features need it. Import source files through the `@/` alias.
 - Components are server components by default. Add `"use client"` only where browser APIs, state, or effects are required.
