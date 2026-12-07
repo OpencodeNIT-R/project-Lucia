@@ -41,7 +41,7 @@ export const scene: { items: Item[]; birds: Bird[] } = {
     { name: "bush-cluster", w: 620, left: -80, bottom: H + 20 },
     { name: "bush-cluster", w: 560, left: 2060, bottom: H + 20, flip: true },
     { name: "palm-left", h: 1380, left: -260, bottom: H + 40 },
-    { name: "palm-right", h: 1150, left: 1980, bottom: H + 40 },
+    { name: "palm-right", h: 1150, left: 1880, bottom: H + 140 },
     { name: "rickshaw", h: 330, left: 1620, bottom: H - 18 },
   ],
   birds: [[1, 250, 62, 46, 0.1], [5, 300, 54, 52, 0.18], [3, 215, 58, 49, 0.27], [4, 340, 48, 58, 0.6], [5, 280, 66, 44, 0.72]],
