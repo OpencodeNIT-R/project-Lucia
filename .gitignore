@@ -10,4 +10,4 @@ next-env.d.ts
 npm-debug.log*
 .sites-runtime/
 .claude/*.local.md
-art-src/layers/cut/
+assets/layers/cut/

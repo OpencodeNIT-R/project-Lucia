@@ -16,7 +16,7 @@ Open http://localhost:3000. On Windows with PowerShell script restrictions, use 
 ## Structure
 
 ```text
-art-src/               Source art and the OpenStreetMap campus map generator (not served)
+assets/                Source art and the OpenStreetMap campus map generator (not served)
 src/
   app/                 Routes, root layout, and global styles
     page.tsx           Home: scroll intro that lands on the game-style main menu
@@ -50,7 +50,7 @@ Empty folders contain `.gitkeep` files so the structure survives a clone. Remove
 - Keep secrets in `.env.local`, which Git ignores. Only use `NEXT_PUBLIC_` for values intended to be public.
 - Add behavior-focused tests with new features and wire their runner into `npm run check` when introduced.
 
-- The event schedule in `src/content/events.ts` is a placeholder. The intro scene and menu backdrop are stacked from the Gemini layers in `art-src/layers/`: positions are in `src/content/scene-layout.ts` (edit and save, the page updates). After adding or replacing a raw layer, run `npm run art -- --recut` to cut it out into `public/intro/layers/`. Regenerate the campus map with `node art-src/map/build-map.mjs`; image prompts for missing art are in `IMAGE-PROMPTS.md`.
+- The event schedule in `src/content/events.ts` is a placeholder. The intro scene and menu backdrop are stacked from the Gemini layers in `assets/layers/`: positions are in `src/content/scene-layout.ts` (edit and save, the page updates). After adding or replacing a raw layer, run `npm run art -- --recut` to cut it out into `public/intro/layers/`. Regenerate the campus map with `node assets/map/build-map.mjs`; image prompts for missing art are in `IMAGE-PROMPTS.md`.
 
 No backend services or authentication are included.
 

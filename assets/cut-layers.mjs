@@ -1,6 +1,6 @@
-// Cuts the Gemini layers in art-src/layers/ out of their chroma-key backgrounds and writes them, plus the train, track and bird sprites,
+// Cuts the Gemini layers in assets/layers/ out of their chroma-key backgrounds and writes them, plus the train, track and bird sprites,
 // to public/intro/layers/. Layout lives in src/content/scene-layout.ts (edit that; the page updates as you save).
-// Run only after adding or replacing a raw layer: node art-src/cut-layers.mjs   (add --recut to redo cached cuts in art-src/layers/cut/)
+// Run only after adding or replacing a raw layer: node assets/cut-layers.mjs   (add --recut to redo cached cuts in assets/layers/cut/)
 // shortcut: sharp comes in through next (not a direct dependency); add it to devDependencies if next ever drops it.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -121,6 +121,7 @@ async function splitSprites() {
   }
   boxes.sort((a, b) => a.x0 - b.x0);
   for (const [k, b] of boxes.entries()) {
+    if (k + 1 === 2) continue; // bird 2 reads as flying backwards once mirrored: not exported
     const pad = 6, left = Math.max(0, b.x0 - pad), top = Math.max(0, b.y0 - pad);
     const bird = await sharp(path.join(cutDir, 'birds.png')).extract({ left, top, width: Math.min(w - left, b.x1 - b.x0 + 2 * pad), height: Math.min(h - top, b.y1 - b.y0 + 2 * pad) })
       .resize({ width: 160 }).webp({ quality: 85 }).toFile(path.join(out, `bird-${k + 1}.webp`));

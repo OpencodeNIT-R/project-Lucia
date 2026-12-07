@@ -9,7 +9,7 @@ const { W, H, train } = layout;
 const pct = (v: number, of: number) => `${(100 * v) / of}%`;
 const dir = "/intro/layers/";
 
-// Train and track share one scale (art-src/cut-layers.mjs), so the rail sits under the wheels at any train.width.
+// Train and track share one scale (assets/cut-layers.mjs), so the rail sits under the wheels at any train.width.
 const k = train.width / art.train[0];
 const trackTop = train.track.bottom - art.track[1] * k;
 const trainH = art.train[1] * k, win = train.window, winW = win.right - win.left, railY = trackTop + 4;
