@@ -1,4 +1,4 @@
 export const siteConfig = {
-  name: "Project Lucia",
-  description: "A modular Next.js starter for Project Lucia.",
+  name: "HACKNITR",
+  description: "HACKNITR — build something that moves the city.",
 } as const;
