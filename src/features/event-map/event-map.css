@@ -1,0 +1,162 @@
+/* Event map: pause-menu style. Real NIT Rourkela campus (OpenStreetMap) on black with white roads; accents from the palette in app/globals.css :root. */
+.emap{--panel:rgb(0 0 0/.72);--panel-2:rgb(0 0 0/.55);--ink:#fff;--muted:rgb(255 255 255/.6);--ease:cubic-bezier(.2,.7,.2,1);--edge:clamp(16px,5vw,72px);
+  position:absolute;inset:0;overflow:hidden;background:#000;color:var(--ink);-webkit-user-select:none;user-select:none;font-family:var(--font-barlow);animation:emap-in 1.5s var(--ease) both}
+@keyframes emap-in{from{opacity:0;transform:scale(1.18);filter:blur(16px)}to{opacity:1;transform:none;filter:none}}
+.scene-layer.closing .emap{transform:scale(1.08);filter:blur(12px);transition:transform .8s ease-in,filter .8s ease-in}
+.emap button{font-family:inherit;color:inherit}
+.emap :is(button,a):focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+
+/* world + camera */
+.emap-viewport{position:absolute;inset:0;touch-action:none;overflow:hidden}
+@media(pointer:fine){.emap-viewport{cursor:none}}
+.emap-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.emap-art{display:block}
+.emap-viewport:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgb(0 0 0/.75))}
+
+/* map layers */
+.emap-art path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.emap-art .l-campus{fill:#0b0b0b;stroke:rgb(255 255 255/.22);stroke-width:2;stroke-dasharray:12 9}
+.emap-art .l-green{fill:#0b120d}
+.emap-art .l-water{fill:#0c1431}
+.emap-art .l-pitch{fill:#121212;stroke:#2c2c2c;stroke-width:1.5}
+.emap-art .l-building{fill:#1d1d1d;stroke:#333;stroke-width:1}
+.emap-art .l-foot{stroke:rgb(255 255 255/.28);stroke-width:1.6;stroke-dasharray:5 5}
+.emap-art .l-road-case{stroke:#000;stroke-width:9}
+.emap-art .l-major-case{stroke:#000;stroke-width:13}
+.emap-art .l-road{stroke:#e6e6e6;stroke-width:4.5}
+.emap-art .l-major{stroke:#fff;stroke-width:8}
+.emap-art .l-labels text{fill:rgb(255 255 255/.6);font:700 12px var(--font-barlow);letter-spacing:.12em;text-transform:uppercase;paint-order:stroke;stroke:#000;stroke-width:4px;opacity:0;transition:opacity .3s}
+.emap-viewport.is-near .l-labels text{opacity:1}
+
+/* GPS route: solid magenta line, constant screen width */
+.emap-route{position:absolute;inset:0;pointer-events:none}
+.emap-route polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.emap-route-casing{stroke:#000;stroke-width:calc(11px / var(--z))}
+.emap-route-line{stroke:var(--pink);stroke-width:calc(6px / var(--z))}
+
+/* blips: counter-scaled so they stay the same size at any zoom */
+.emap-blip,.emap-you{position:absolute;transform:translate(-50%,-50%) scale(calc(1 / var(--z)))}
+.emap-blip{--c:var(--white);width:30px;height:30px;padding:0;border:0;background:none;cursor:inherit;animation:emap-pop .35s var(--ease) calc(1s + var(--i) * 40ms) both}
+@keyframes emap-pop{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
+.t-code{--c:var(--pink)}.t-ceremony,.t-judging,.t-trophy{--c:var(--yellow)}
+.emap-blip-in{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#000;border:2px solid #000;box-shadow:0 0 0 1px rgb(255 255 255/.25),0 2px 8px #000;transition:transform .2s var(--ease)}
+.emap-blip-in .emap-icon{width:16px;height:16px;stroke-width:2.4}
+.emap-blip:hover .emap-blip-in{transform:scale(1.15)}
+.emap-blip.is-sel{z-index:2}
+.emap-blip.is-sel .emap-blip-in{transform:scale(1.25)}
+.emap-blip.is-sel:before{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid #fff;animation:emap-pulse 1.6s ease-out infinite}
+.emap-blip.is-way:after{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--pink)}
+@keyframes emap-pulse{from{transform:scale(.85);opacity:1}to{transform:scale(1.8);opacity:0}}
+.emap-tip{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--panel);padding:3px 8px;font-size:15px;font-weight:700;letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .15s}
+.emap-blip:hover .emap-tip,.emap-blip:focus-visible .emap-tip{opacity:1}
+.emap-blip:focus-visible{outline:none}
+.emap-blip:focus-visible .emap-blip-in{outline:2px solid var(--yellow);outline-offset:3px}
+.emap-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* player arrow */
+.emap-you{pointer-events:none}
+.emap-you i{display:block;width:22px;height:26px;background:#fff;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%);filter:drop-shadow(0 0 2px #000)}
+
+/* cursor reticle (mouse only) */
+.emap-reticle{position:absolute;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgb(0 0 0/.6),inset 0 0 0 1px rgb(0 0 0/.6);transition:opacity .15s}
+.emap-reticle:before,.emap-reticle:after{content:'';position:absolute;left:50%;top:50%;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.5)}
+.emap-reticle:before{width:2px;height:8px;margin:-4px 0 0 -1px}
+.emap-reticle:after{width:8px;height:2px;margin:-1px 0 0 -4px}
+.emap-viewport:not(:hover) .emap-reticle{opacity:0}
+@media(pointer:coarse){.emap-reticle{display:none}}
+
+/* header: title, status, tab row */
+.emap-head{position:absolute;left:var(--edge);right:var(--edge);top:clamp(16px,4svh,40px);display:grid;grid-template-columns:1fr auto;align-items:end;gap:14px 24px;pointer-events:none;animation:emap-drop .6s var(--ease) .9s both}
+@keyframes emap-drop{from{opacity:0;transform:translateY(-14px)}}
+.emap-title{margin:0;font:clamp(32px,3.4vw,48px)/.9 var(--font-anton);letter-spacing:.01em;text-shadow:0 2px 12px #000}
+.emap-title b{font-weight:400;color:var(--yellow)}
+.emap-status{margin:0;display:grid;justify-items:end;font-size:15px;line-height:1.3;text-shadow:0 1px 6px #000}
+.emap-status b{font-size:17px}
+.emap-status span{color:var(--muted)}
+.emap-tabs{grid-column:1/-1;display:flex;gap:3px;pointer-events:auto}
+.emap-tab{flex:1;height:34px;display:grid;place-items:center;border:0;border-top:3px solid transparent;background:var(--panel);font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background-color .2s,color .2s}
+.emap-tab.is-map{flex:1.4;background:#fff;color:#000;border-top-color:var(--pink);cursor:default}
+button.emap-tab:hover{background:rgb(255 255 255/.16)}
+button.emap-tab[aria-pressed=true]{border-top-color:var(--pink);background:rgb(255 255 255/.2)}
+
+/* left: selected event panel */
+.emap-info{position:absolute;left:var(--edge);top:calc(clamp(16px,4svh,40px) + 104px);width:340px;animation:emap-slide .6s var(--ease) 1.2s both}
+@keyframes emap-slide{from{opacity:0;transform:translateX(-30px)}}
+.emap-info-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#000;border-top:3px solid var(--pink);animation:emap-swap .3s var(--ease) both}
+@keyframes emap-swap{from{opacity:0;transform:translateX(-10px)}}
+.emap-info-head .emap-icon{color:var(--yellow)}
+.emap-info h2{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em}
+.emap-info dl{margin:0}
+.emap-info dl div{display:flex;justify-content:space-between;gap:16px;padding:6px 14px;background:var(--panel);font-size:16px}
+.emap-info dl div:nth-child(even){background:var(--panel-2)}
+.emap-info dt{color:var(--muted)}
+.emap-info dd{margin:0;font-weight:700;text-align:right}
+.emap-info .is-way dd{color:var(--pink)}
+.emap-info>p{margin:0;padding:10px 14px;background:var(--panel);font-size:16px;line-height:1.35;color:rgb(255 255 255/.85)}
+.emap-info-actions{display:flex;gap:3px;margin-top:3px}
+.emap-info-actions button{border:0;background:var(--panel);padding:9px 14px;font-size:20px;line-height:1;cursor:pointer;transition:background-color .2s}
+.emap-info-actions button:hover{background:rgb(255 255 255/.16)}
+.emap-info-actions .emap-way{flex:1;font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.emap-info-actions .emap-way:hover{background:#fff;color:#000}
+
+/* right: legend */
+.emap-legend{position:absolute;right:var(--edge);top:calc(clamp(16px,4svh,40px) + 104px);width:250px;animation:emap-slide-r .6s var(--ease) 1.15s both}
+@keyframes emap-slide-r{from{opacity:0;transform:translateX(30px)}}
+.emap-legend h2{margin:0;padding:8px 14px;background:#000;border-top:3px solid var(--pink);font-size:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.emap-legend ul{list-style:none;margin:0;padding:0}
+.emap-legend li{display:flex;align-items:center;gap:10px;background:var(--panel);font-size:16px}
+.emap-legend li:nth-child(even){background:var(--panel-2)}
+.emap-legend button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:5px 14px;font-size:16px;cursor:pointer;text-align:left;transition:background-color .2s}
+.emap-legend button:hover{background:rgb(255 255 255/.12)}
+.emap-legend button[aria-pressed=true]{background:#fff;color:#000}
+.emap-legend .emap-blip-in{--c:var(--white);width:22px;height:22px;border-width:1px;box-shadow:none}
+.emap-legend .t-code .emap-blip-in{--c:var(--pink)}.emap-legend :is(.t-ceremony,.t-judging,.t-trophy) .emap-blip-in{--c:var(--yellow)}
+.emap-legend .emap-blip-in .emap-icon{width:13px;height:13px}
+.emap-count{margin-left:auto;color:var(--muted)}
+.emap-legend button[aria-pressed=true] .emap-count{color:#000}
+.emap-legend-you{padding:5px 14px}
+.emap-legend-you span{width:22px;display:grid;place-items:center}
+.emap-legend-you i{width:13px;height:15px;background:#fff;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+
+/* touch-only zoom/legend buttons; mouse users get wheel + keys */
+.emap-zoom{position:absolute;right:12px;bottom:84px;display:none;gap:6px}
+.emap-zoom button{width:42px;height:42px;border:0;border-radius:50%;background:var(--panel);font-size:22px;font-weight:700;cursor:pointer}
+@media(pointer:coarse){.emap-zoom{display:grid}}
+
+/* bottom-right control hints: plain text + small key caps, like in-game prompts */
+.emap-keys{position:absolute;right:var(--edge);bottom:clamp(14px,3svh,30px);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 22px;margin:0;padding:0;list-style:none;font-size:14px;font-weight:600;letter-spacing:.03em;text-shadow:0 1px 4px #000;pointer-events:none;animation:emap-fade .6s ease 1.3s both}
+@keyframes emap-fade{from{opacity:0}}
+.emap-keys kbd{display:inline-block;min-width:20px;margin-left:7px;padding:1px 5px;border-radius:3px;background:#fff;color:#000;font:700 11px/16px var(--font-barlow);text-align:center;text-shadow:none;vertical-align:1px}
+.emap-keys kbd+kbd{margin-left:3px}
+.emap-credit{position:absolute;left:var(--edge);bottom:clamp(14px,3svh,30px);margin:0;font-size:11px;color:var(--muted)}
+.emap-credit a{color:inherit}
+
+/* menu side of the transition (classes set in MainMenu.tsx) */
+.game>:not(.scene-layer,.veil){transition:filter 1.1s ease,scale 1.1s ease}
+.game.leaving>:not(.scene-layer,.veil){filter:grayscale(1) blur(8px) brightness(.7)}
+.game.leaving>.backdrop{scale:1.08}
+.veil{position:absolute;inset:0;z-index:10;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.veil.on{opacity:1;transition:opacity .35s ease .5s}
+
+@media(max-width:900px){
+  .emap-head{top:12px;left:12px;right:12px;gap:10px}
+  .emap-title{font-size:28px}
+  .emap-status{display:none}
+  .emap-tabs{overflow-x:auto;scrollbar-width:none}
+  .emap-tab{flex:0 0 auto;padding:0 14px;font-size:14px;height:32px}
+  .emap-tab.is-map{flex:0 0 auto}
+  .emap-info{left:12px;right:12px;top:auto;bottom:34px;width:auto}
+  .emap-info h2{font-size:19px}
+  .emap-info dl{display:grid;grid-template-columns:1fr 1fr}
+  .emap-info dl div{font-size:14px;padding:5px 12px}
+  .emap-info>p{font-size:14px;padding:8px 12px}
+  .emap-legend{top:96px;right:12px;width:200px}
+  .emap-zoom{bottom:auto;top:96px;left:12px;right:auto;grid-auto-flow:column}
+  .emap-keys{display:none}
+  .emap-credit{left:12px;bottom:10px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .emap,.emap *{animation-duration:.15s!important;animation-delay:0s!important}
+  .emap-blip.is-sel:before{animation:none!important}
+  .game.leaving>:not(.scene-layer,.veil){filter:none;scale:none}
+  .veil.on{transition-delay:0s}
+}

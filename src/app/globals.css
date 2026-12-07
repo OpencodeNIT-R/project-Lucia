@@ -1,3 +1,28 @@
 @import "tailwindcss";
 
-/* Add project-wide styles and design tokens here. */
+/* HackNITR 8 palette (bright daytime city, matched by eye from the New-Home mockup; swap in exact values when final).
+   --font-anton / --font-barlow come from next/font in app/layout.tsx. */
+:root {
+  --sky: #3cc8ea;
+  --yellow: #ffd24a;
+  --pink: #ff5fa8;
+  --purple: #4b1f8f;
+  --teal: #22c3c3;
+  --white: #ffffff;
+  --ink: #1e0f3d;
+  font-family: var(--font-barlow), Impact, sans-serif;
+  color: var(--white);
+  background: var(--ink);
+  font-synthesis: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

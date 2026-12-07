@@ -1,23 +1,27 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Anton, Barlow_Condensed } from "next/font/google";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
+
+const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
+const barlow = Barlow_Condensed({
+  weight: ["400", "500", "600", "700", "800"],
+  subsets: ["latin"],
+  variable: "--font-barlow",
+});
 
 export const metadata: Metadata = {
   title: siteConfig.name,
   description: siteConfig.description,
 };
 
+export const viewport: Viewport = { themeColor: "#1e0f3d" };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body>
-        <SiteHeader />
-        {children}
-        <SiteFooter />
-      </body>
+    <html lang="en" className={`${anton.variable} ${barlow.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
