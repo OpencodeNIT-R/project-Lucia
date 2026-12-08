@@ -127,17 +127,21 @@ export function useScrollProgress({
       smoothMX += (targetMX - smoothMX) * mouseAlpha;
       smoothMY += (targetMY - smoothMY) * mouseAlpha;
 
-      onFrameRef.current({
-        smoothP: clamp01(smoothP),
-        signedVel: smoothedSignedVel,
-        absVel: Math.abs(smoothedSignedVel),
-        smoothMX,
-        smoothMY,
-        timeSec: elapsedTime,
-        reducedMotion: false,
-      });
-
-      rafId = window.requestAnimationFrame(tick);
+      try {
+        onFrameRef.current({
+          smoothP: clamp01(smoothP),
+          signedVel: smoothedSignedVel,
+          absVel: Math.abs(smoothedSignedVel),
+          smoothMX,
+          smoothMY,
+          timeSec: elapsedTime,
+          reducedMotion: false,
+        });
+      } finally {
+        if (!isDisposed && !motionQuery.matches) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }
     };
 
     const startLoop = () => {
