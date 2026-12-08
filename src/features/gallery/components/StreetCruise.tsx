@@ -1,0 +1,455 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { CameraLightbox } from "@/features/gallery/components/CameraLightbox";
+import { GalleryCard } from "@/features/gallery/components/GalleryCard";
+import { GalleryHud } from "@/features/gallery/components/GalleryHud";
+import { galleryItems } from "@/content/galleryItems";
+import "@/features/gallery/gallery.css";
+import {
+  clamp01,
+  useScrollProgress,
+  type StreetCruiseFrame,
+} from "@/features/gallery/hooks/useScrollProgress";
+import {
+  initRiverfrontAssets,
+  type RiverfrontAssets,
+} from "@/features/gallery/lib/riverfrontAssets";
+import { drawRiverfrontScene } from "@/features/gallery/lib/riverfrontCanvas";
+
+const REDUCED_MOTION_PROGRESS = 0.35;
+const CARD_COUNT = galleryItems.length;
+const CARD_FOCUS_START = 0.04;
+const CARD_FOCUS_END = 0.96;
+const CARD_STEP =
+  CARD_COUNT > 1 ? (CARD_FOCUS_END - CARD_FOCUS_START) / (CARD_COUNT - 1) : 1;
+const CARD_SPACING = 620;
+const FOCAL_Z = 220;
+const MAX_PARALLAX_DEG = 3;
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function applyCardThemeVariables(el: HTMLDivElement, themeT: number): void {
+  const t = clamp01(themeT);
+
+  const bgR = Math.round(lerp(255, 32, t));
+  const bgG = Math.round(lerp(248, 20, t));
+  const bgB = Math.round(lerp(252, 84, t));
+  const bgA = lerp(0.88, 0.78, t);
+
+  const borderR = 255;
+  const borderG = Math.round(lerp(255, 94, t));
+  const borderB = Math.round(lerp(255, 156, t));
+  const borderA = lerp(0.92, 0.56, t);
+
+  const textR = Math.round(lerp(27, 255, t));
+  const textG = Math.round(lerp(20, 255, t));
+  const textB = Math.round(lerp(100, 255, t));
+
+  const subR = Math.round(lerp(27, 226, t));
+  const subG = Math.round(lerp(20, 232, t));
+  const subB = Math.round(lerp(100, 255, t));
+  const subA = lerp(0.74, 0.82, t);
+
+  const badgeBgR = Math.round(lerp(27, 255, t));
+  const badgeBgG = Math.round(lerp(20, 94, t));
+  const badgeBgB = Math.round(lerp(100, 156, t));
+  const badgeBgA = lerp(0.9, 0.24, t);
+
+  const badgeTextR = 255;
+  const badgeTextG = Math.round(lerp(255, 229, t));
+  const badgeTextB = Math.round(lerp(255, 241, t));
+
+  const indexR = Math.round(lerp(27, 255, t));
+  const indexG = Math.round(lerp(20, 226, t));
+  const indexB = Math.round(lerp(100, 138, t));
+  const indexA = lerp(0.72, 0.94, t);
+
+  el.style.setProperty(
+    "--card-bg",
+    `rgba(${bgR}, ${bgG}, ${bgB}, ${bgA.toFixed(3)})`,
+  );
+  el.style.setProperty(
+    "--card-border",
+    `rgba(${borderR}, ${borderG}, ${borderB}, ${borderA.toFixed(3)})`,
+  );
+  el.style.setProperty("--card-text", `rgb(${textR}, ${textG}, ${textB})`);
+  el.style.setProperty(
+    "--card-subtext",
+    `rgba(${subR}, ${subG}, ${subB}, ${subA.toFixed(3)})`,
+  );
+  el.style.setProperty(
+    "--card-badge-bg",
+    `rgba(${badgeBgR}, ${badgeBgG}, ${badgeBgB}, ${badgeBgA.toFixed(3)})`,
+  );
+  el.style.setProperty(
+    "--card-badge-text",
+    `rgb(${badgeTextR}, ${badgeTextG}, ${badgeTextB})`,
+  );
+  el.style.setProperty(
+    "--card-index-color",
+    `rgba(${indexR}, ${indexG}, ${indexB}, ${indexA.toFixed(3)})`,
+  );
+}
+
+export interface StreetCruiseProps {
+  /** Scroll container when embedded inside MainMenu's overlay instead of window. */
+  scrollContainerRef?: RefObject<HTMLElement | null>;
+}
+
+/**
+ * HackNITR 8.0 Scroll-Driven 3D Street Cruise Gallery with a 60fps HTML5 `<canvas>`
+ * Indian Riverfront background, CSS 3D card corridor, telemetry HUD, and Snapmatic lightbox.
+ */
+export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
+  const trackRef = useRef<HTMLElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const canvasMetricRef = useRef({ width: 0, height: 0, dpr: 1 });
+  const assetsRef = useRef<RiverfrontAssets | null>(null);
+  const lastFrameRef = useRef<StreetCruiseFrame | null>(null);
+  const tunnelCameraRef = useRef<HTMLDivElement | null>(null);
+  const reducedStripRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const activeIndexRef = useRef(0);
+  const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+
+  const setCardRef = useCallback(
+    (index: number, el: HTMLDivElement | null) => {
+      cardRefs.current[index] = el;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotionPreference = () => {
+      setIsReducedMotion(mediaQuery.matches);
+    };
+
+    syncMotionPreference();
+    mediaQuery.addEventListener("change", syncMotionPreference);
+    return () => mediaQuery.removeEventListener("change", syncMotionPreference);
+  }, []);
+
+  const renderCanvas = useCallback((frame: StreetCruiseFrame) => {
+    const viewportEl = viewportRef.current;
+    const canvasEl = canvasRef.current;
+    if (!viewportEl || !canvasEl) return;
+
+    const rect = viewportEl.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    const metric = canvasMetricRef.current;
+
+    if (metric.width !== w || metric.height !== h || metric.dpr !== dpr) {
+      metric.width = w;
+      metric.height = h;
+      metric.dpr = dpr;
+      canvasEl.width = Math.round(w * dpr);
+      canvasEl.height = Math.round(h * dpr);
+    }
+
+    const ctx = canvasEl.getContext("2d");
+    if (!ctx) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawRiverfrontScene({
+      ctx,
+      width: w,
+      height: h,
+      smoothP: frame.smoothP,
+      absVel: frame.absVel,
+      smoothMX: frame.smoothMX,
+      smoothMY: frame.smoothMY,
+      timeSec: frame.timeSec,
+      reducedMotion: frame.reducedMotion,
+      assets: assetsRef.current,
+    });
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    initRiverfrontAssets()
+      .then((assets) => {
+        if (!active) return;
+        assetsRef.current = assets;
+        if (lastFrameRef.current) {
+          renderCanvas(lastFrameRef.current);
+        }
+      })
+      .catch(() => {
+        // Sky, sun, and reflective river still render if an image fails to load
+      });
+    return () => {
+      active = false;
+    };
+  }, [renderCanvas]);
+
+  const handleFrame = useCallback(
+    (frame: StreetCruiseFrame) => {
+      const viewportEl = viewportRef.current;
+      if (!viewportEl) return;
+
+      lastFrameRef.current = frame;
+      const { smoothP, signedVel, smoothMX, smoothMY, reducedMotion } = frame;
+
+      // 1. Render 60fps HTML5 <canvas> riverfront world
+      renderCanvas(frame);
+
+      // 2. Automatically morph frosted-glass cards from Pearl sunset -> Night indigo
+      const themeT = smoothstep(0.32, 0.72, smoothP);
+      applyCardThemeVariables(viewportEl, themeT);
+
+      if (reducedMotion) {
+        return;
+      }
+
+      // 4. Camera mouse-look rotation (±3deg)
+      if (tunnelCameraRef.current) {
+        const camYaw = smoothMX * MAX_PARALLAX_DEG;
+        const camPitch = -smoothMY * MAX_PARALLAX_DEG;
+        tunnelCameraRef.current.style.setProperty(
+          "--cam-ry",
+          `${camYaw.toFixed(2)}deg`,
+        );
+        tunnelCameraRef.current.style.setProperty(
+          "--cam-rx",
+          `${camPitch.toFixed(2)}deg`,
+        );
+      }
+
+      // 5. Track active card closest to focal plane
+      const closestIndex = Math.min(
+        CARD_COUNT - 1,
+        Math.max(0, Math.round((smoothP - CARD_FOCUS_START) / CARD_STEP)),
+      );
+      if (closestIndex !== activeIndexRef.current) {
+        activeIndexRef.current = closestIndex;
+        setActiveIndex(closestIndex);
+      }
+
+      // 6. Position all 10 cards along the 3D Z-axis corridor
+      const clampedVel = Math.max(-0.012, Math.min(0.012, signedVel));
+
+      for (let i = 0; i < CARD_COUNT; i += 1) {
+        const cardEl = cardRefs.current[i];
+        if (!cardEl) continue;
+
+        const focusP = CARD_FOCUS_START + i * CARD_STEP;
+        const zPx = FOCAL_Z + ((smoothP - focusP) / CARD_STEP) * CARD_SPACING;
+
+        const scale = 0.82 + 0.2 * smoothstep(-1860, 280, zPx);
+        const fadeIn = smoothstep(-2200, -1080, zPx);
+        const fadeOut =
+          i === CARD_COUNT - 1
+            ? 1 - smoothstep(480, 760, zPx)
+            : 1 - smoothstep(290, 620, zPx);
+        const opacity = fadeIn * fadeOut;
+
+        const laneSign = i % 2 === 0 ? -1 : 1;
+        const spreadPx =
+          zPx > FOCAL_Z ? smoothstep(FOCAL_Z, 660, zPx) * 155 * laneSign : 0;
+        const bankRollDeg = clampedVel * 580 * laneSign;
+        const bankYawDeg = clampedVel * 360 * laneSign;
+
+        cardEl.style.setProperty("--card-z", `${zPx.toFixed(1)}px`);
+        cardEl.style.setProperty("--card-spread", `${spreadPx.toFixed(1)}px`);
+        cardEl.style.setProperty("--card-scale", scale.toFixed(4));
+        cardEl.style.setProperty(
+          "--card-bank-roll",
+          `${bankRollDeg.toFixed(2)}deg`,
+        );
+        cardEl.style.setProperty(
+          "--card-bank-yaw",
+          `${bankYawDeg.toFixed(2)}deg`,
+        );
+        cardEl.style.opacity = opacity.toFixed(3);
+        cardEl.style.zIndex = String(Math.round(1000 + zPx));
+
+        const isInteractive = opacity > 0.2 && zPx < 360;
+        cardEl.style.pointerEvents = isInteractive ? "auto" : "none";
+        cardEl.style.visibility = opacity < 0.015 ? "hidden" : "visible";
+      }
+    },
+    [renderCanvas],
+  );
+
+  useScrollProgress({
+    trackRef,
+    stickyRef: viewportRef,
+    scrollContainerRef,
+    damping: 0.08,
+    reducedMotionProgress: REDUCED_MOTION_PROGRESS,
+    onFrame: handleFrame,
+  });
+
+  const handleOpenCard = useCallback(
+    (index: number, triggerEl: HTMLButtonElement) => {
+      lightboxTriggerRef.current = triggerEl;
+      setLightboxIndex(index);
+    },
+    [],
+  );
+
+  const handleCloseLightbox = useCallback(() => {
+    setLightboxIndex(null);
+  }, []);
+
+  const handleSelectWaypoint = useCallback(
+    (index: number) => {
+      if (isReducedMotion) {
+        const cardEl = cardRefs.current[index];
+        cardEl?.scrollIntoView({
+          behavior: "auto",
+          inline: "center",
+          block: "nearest",
+        });
+        activeIndexRef.current = index;
+        setActiveIndex(index);
+        return;
+      }
+
+      const trackEl = trackRef.current;
+      if (!trackEl) return;
+
+      const focusP = CARD_FOCUS_START + index * CARD_STEP;
+      const trackRect = trackEl.getBoundingClientRect();
+      const containerEl = scrollContainerRef?.current;
+
+      if (containerEl) {
+        const containerRect = containerEl.getBoundingClientRect();
+        const stickyHeight =
+          viewportRef.current?.getBoundingClientRect().height ??
+          containerRect.height;
+        const scrollableDistance = Math.max(1, trackRect.height - stickyHeight);
+        const trackTopInContainer =
+          containerEl.scrollTop + (trackRect.top - containerRect.top);
+        containerEl.scrollTo({
+          top: trackTopInContainer + focusP * scrollableDistance,
+          behavior: "smooth",
+        });
+        return;
+      }
+
+      const stickyHeight =
+        viewportRef.current?.getBoundingClientRect().height ??
+        window.innerHeight;
+      const scrollableDistance = Math.max(1, trackRect.height - stickyHeight);
+      const trackTopDoc = window.scrollY + trackRect.top;
+
+      window.scrollTo({
+        top: trackTopDoc + focusP * scrollableDistance,
+        behavior: "smooth",
+      });
+    },
+    [isReducedMotion, scrollContainerRef],
+  );
+
+  const handleReducedStripScroll = useCallback(() => {
+    const stripEl = reducedStripRef.current;
+    if (!stripEl) return;
+
+    const stripCenter = stripEl.scrollLeft + stripEl.clientWidth / 2;
+    let closest = 0;
+    let minDistance = Number.POSITIVE_INFINITY;
+
+    for (let i = 0; i < CARD_COUNT; i += 1) {
+      const cardEl = cardRefs.current[i];
+      if (!cardEl) continue;
+      const cardCenter = cardEl.offsetLeft + cardEl.offsetWidth / 2;
+      const dist = Math.abs(cardCenter - stripCenter);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closest = i;
+      }
+    }
+
+    if (closest !== activeIndexRef.current) {
+      activeIndexRef.current = closest;
+      setActiveIndex(closest);
+    }
+  }, []);
+
+  return (
+    <section
+      id="street-cruise"
+      ref={trackRef}
+      aria-label="Street Cruise 3D riverfront gallery"
+      className={isReducedMotion ? "gal-track-reduced" : "gal-track"}
+    >
+      <div ref={viewportRef} className="gal-viewport">
+        <canvas
+          ref={canvasRef}
+          className="gal-riverfront-canvas"
+          aria-hidden="true"
+        />
+
+        {isReducedMotion ? (
+          <div
+            ref={reducedStripRef}
+            className="gal-reduced-strip"
+            onScroll={handleReducedStripScroll}
+            role="region"
+            aria-label="Gallery frames"
+          >
+            {galleryItems.map((item, index) => (
+              <GalleryCard
+                key={item.id}
+                item={item}
+                index={index}
+                isActive={index === activeIndex}
+                isReducedMotion={true}
+                onOpen={handleOpenCard}
+                setCardRef={setCardRef}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="gal-tunnel-perspective">
+            <div ref={tunnelCameraRef} className="gal-tunnel-camera">
+              {galleryItems.map((item, index) => (
+                <GalleryCard
+                  key={item.id}
+                  item={item}
+                  index={index}
+                  isActive={index === activeIndex}
+                  isReducedMotion={false}
+                  onOpen={handleOpenCard}
+                  setCardRef={setCardRef}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        <GalleryHud
+          total={CARD_COUNT}
+          activeIndex={activeIndex}
+          onSelectWaypoint={handleSelectWaypoint}
+        />
+      </div>
+
+      <CameraLightbox
+        items={galleryItems}
+        activeIndex={lightboxIndex}
+        returnFocusRef={lightboxTriggerRef}
+        scrollContainerRef={scrollContainerRef}
+        onClose={handleCloseLightbox}
+        onChangeIndex={setLightboxIndex}
+      />
+    </section>
+  );
+}

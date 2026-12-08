@@ -1,0 +1,722 @@
+.gal-overlay-scroll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: #120d38;
+}
+
+.gal-overlay-back-bar {
+  position: fixed;
+  top: clamp(0.75rem, 2.2svh, 1.35rem);
+  left: clamp(0.75rem, 2.5vw, 1.75rem);
+  z-index: 40;
+}
+
+.gal-overlay-outro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 4rem 1.5rem;
+  background: linear-gradient(180deg, #120d38 0%, #1e0f3d 100%);
+  text-align: center;
+}
+
+.gal-overlay-outro-label {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffe28a;
+}
+
+.gal-overlay-outro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+.gal-overlay-secondary-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.gal-overlay-secondary-action:hover,
+.gal-overlay-secondary-action:focus-visible {
+  border-color: #43d4f5;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.gal-track {
+  position: relative;
+  width: 100%;
+  height: 620vh;
+  background-color: #120d38;
+}
+
+.gal-track-reduced {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 580px;
+  background-color: #120d38;
+}
+
+.gal-viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #120d38;
+
+  /* Theme-synced card defaults (0% Pearl Sunset) */
+  --card-bg: rgba(255, 248, 252, 0.88);
+  --card-border: rgba(255, 255, 255, 0.92);
+  --card-text: rgb(27, 20, 100);
+  --card-subtext: rgba(27, 20, 100, 0.74);
+  --card-badge-bg: rgba(27, 20, 100, 0.9);
+  --card-badge-text: rgb(255, 255, 255);
+  --card-index-color: rgba(27, 20, 100, 0.72);
+}
+
+.gal-riverfront-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ===========================
+   3D Z-AXIS CARD CORRIDOR
+   =========================== */
+
+.gal-tunnel-perspective {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  perspective: 1100px;
+  perspective-origin: 50% 48%;
+  pointer-events: none;
+
+  --lane-offset: clamp(165px, 19vw, 225px);
+  --card-yaw: -10deg;
+}
+
+.gal-tunnel-camera {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--cam-rx, 0deg)) rotateY(var(--cam-ry, 0deg));
+  pointer-events: none;
+}
+
+.gal-card-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(232px, 27vw, 372px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transform: translate3d(
+      calc(-50% + var(--lane-sign, -1) * var(--lane-offset) + var(--card-spread, 0px)),
+      calc(-50% + var(--lane-y, 0px)),
+      var(--card-z, -2000px)
+    )
+    scale(var(--card-scale, 0.85))
+    rotateY(calc(var(--lane-sign, -1) * var(--card-yaw) + var(--card-bank-yaw, 0deg)))
+    rotateZ(var(--card-bank-roll, 0deg));
+  will-change: transform, opacity;
+}
+
+.gal-reduced-strip {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  width: 100%;
+  height: 100%;
+  padding: 5.25rem 1.5rem 4.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 94, 156, 0.55) rgba(18, 13, 56, 0.65);
+}
+
+.gal-reduced-card-wrap {
+  flex: 0 0 min(78vw, 340px);
+  scroll-snap-align: center;
+}
+
+.gal-card-button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0.72rem;
+  border: 1px solid var(--card-border);
+  border-radius: 1rem;
+  background: var(--card-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--card-text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 20px 48px rgba(10, 6, 36, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease;
+}
+
+.gal-card-button[data-active="true"] {
+  box-shadow:
+    0 24px 56px rgba(10, 6, 36, 0.44),
+    0 0 24px rgba(255, 94, 156, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.gal-card-button:hover,
+.gal-card-button:focus-visible {
+  transform: translate3d(0, -8px, 0);
+  border-color: #ff5e9c;
+  box-shadow:
+    0 26px 58px rgba(10, 6, 36, 0.52),
+    0 0 26px rgba(255, 94, 156, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  outline: none;
+}
+
+.gal-card-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gal-card-corner-tl {
+  top: -5px;
+  left: -5px;
+  border-top: 2px solid #43d4f5;
+  border-left: 2px solid #43d4f5;
+  transform: translate3d(-3px, -3px, 0);
+}
+
+.gal-card-corner-tr {
+  top: -5px;
+  right: -5px;
+  border-top: 2px solid #ff5e9c;
+  border-right: 2px solid #ff5e9c;
+  transform: translate3d(3px, -3px, 0);
+}
+
+.gal-card-corner-bl {
+  bottom: -5px;
+  left: -5px;
+  border-bottom: 2px solid #ff5e9c;
+  border-left: 2px solid #ff5e9c;
+  transform: translate3d(-3px, 3px, 0);
+}
+
+.gal-card-corner-br {
+  bottom: -5px;
+  right: -5px;
+  border-bottom: 2px solid #43d4f5;
+  border-right: 2px solid #43d4f5;
+  transform: translate3d(3px, 3px, 0);
+}
+
+.gal-card-button:hover .gal-card-corner,
+.gal-card-button:focus-visible .gal-card-corner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.gal-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gal-card-camera-label {
+  padding: 0.18rem 0.52rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  background: var(--card-badge-bg);
+  color: var(--card-badge-text);
+  font-weight: 700;
+}
+
+.gal-card-frame-index {
+  color: var(--card-index-color);
+  font-weight: 700;
+}
+
+.gal-card-aperture {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: #140c36;
+}
+
+.gal-card-artwork-svg,
+.gal-card-artwork-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gal-card-button:hover .gal-card-artwork-svg,
+.gal-card-button:hover .gal-card-artwork-img,
+.gal-card-button:focus-visible .gal-card-artwork-svg,
+.gal-card-button:focus-visible .gal-card-artwork-img {
+  transform: scale(1.04);
+}
+
+.gal-card-footer {
+  margin-top: 0.65rem;
+  padding: 0.1rem 0.2rem 0.15rem;
+}
+
+.gal-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--card-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gal-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.22rem 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  color: var(--card-subtext);
+}
+
+.gal-card-meta-sep {
+  color: #ff5e9c;
+}
+
+/* ===========================
+   BOTTOM WAYPOINT HUD
+   =========================== */
+
+.gal-hud-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(0.75rem, 2.2svh, 1.35rem) clamp(0.75rem, 2.5vw, 1.75rem);
+  pointer-events: none;
+}
+
+.gal-hud-bottom-bar {
+  display: flex;
+  justify-content: center;
+}
+
+.gal-hud-waypoints {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+  background: rgba(15, 16, 48, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.gal-hud-waypoint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.gal-hud-waypoint-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.38);
+  transition:
+    width 200ms ease,
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.gal-hud-waypoint-btn[data-active="true"] .gal-hud-waypoint-dot {
+  width: 20px;
+  background: linear-gradient(90deg, #ffe28a 0%, #ff5e9c 100%);
+  box-shadow: 0 0 10px rgba(255, 94, 156, 0.72);
+}
+
+.gal-hud-waypoint-btn:hover .gal-hud-waypoint-dot,
+.gal-hud-waypoint-btn:focus-visible .gal-hud-waypoint-dot {
+  background: #ffe28a;
+}
+
+.gal-hud-waypoint-btn:focus-visible {
+  outline: 2px solid #43d4f5;
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+
+/* ===========================
+   SNAPMATIC CAMERA LIGHTBOX
+   =========================== */
+
+.gal-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  background: rgba(8, 6, 26, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.gal-lightbox-shutter-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: #ffffff;
+  opacity: 0;
+  animation: galleryShutterFlash 340ms ease-out forwards;
+}
+
+.gal-lightbox-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  max-height: 92svh;
+  padding: clamp(0.9rem, 2.5vw, 1.5rem);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1rem;
+  background: rgba(14, 13, 44, 0.92);
+  box-shadow: 0 28px 90px rgba(4, 2, 18, 0.78);
+  animation: galleryLightboxEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gal-lightbox-bracket {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.gal-lightbox-bracket-tl {
+  top: 10px;
+  left: 10px;
+  border-top: 2px solid #43d4f5;
+  border-left: 2px solid #43d4f5;
+}
+
+.gal-lightbox-bracket-tr {
+  top: 10px;
+  right: 10px;
+  border-top: 2px solid #ff5e9c;
+  border-right: 2px solid #ff5e9c;
+}
+
+.gal-lightbox-bracket-bl {
+  bottom: 10px;
+  left: 10px;
+  border-bottom: 2px solid #ff5e9c;
+  border-left: 2px solid #ff5e9c;
+}
+
+.gal-lightbox-bracket-br {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 2px solid #43d4f5;
+  border-right: 2px solid #43d4f5;
+}
+
+.gal-lightbox-top-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.gal-lightbox-rec-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gal-lightbox-rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #ff4778;
+  box-shadow: 0 0 10px #ff4778;
+  animation: galleryRecBlink 1.3s ease-in-out infinite;
+}
+
+.gal-lightbox-index-pill {
+  padding: 0.16rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  color: #ffe28a;
+}
+
+.gal-lightbox-close-btn,
+.gal-lightbox-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.gal-lightbox-close-btn:hover,
+.gal-lightbox-close-btn:focus-visible,
+.gal-lightbox-nav-btn:hover,
+.gal-lightbox-nav-btn:focus-visible {
+  border-color: #ff5e9c;
+  background: rgba(255, 94, 156, 0.22);
+  outline: 2px solid #43d4f5;
+  outline-offset: 2px;
+}
+
+.gal-lightbox-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.gal-lightbox-image-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 58svh;
+  overflow: hidden;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #120d38;
+}
+
+.gal-lightbox-image,
+.gal-lightbox-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gal-lightbox-reticle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gal-lightbox-cross-h,
+.gal-lightbox-cross-v {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: rgba(255, 255, 255, 0.36);
+  transform: translate(-50%, -50%);
+}
+
+.gal-lightbox-cross-h {
+  width: 26px;
+  height: 1px;
+}
+
+.gal-lightbox-cross-v {
+  width: 1px;
+  height: 26px;
+}
+
+.gal-lightbox-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.gal-lightbox-exif-tag {
+  margin: 0 0 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: #43d4f5;
+}
+
+.gal-lightbox-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.gal-lightbox-caption {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.gal-lightbox-location {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: #ffe28a;
+}
+
+.gal-lightbox-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.gal-lightbox-key-hint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+@keyframes galleryShutterFlash {
+  0% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes galleryLightboxEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes galleryRecBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 768px) {
+  .gal-tunnel-perspective {
+    --lane-offset: 28px;
+    --card-yaw: -3deg;
+  }
+
+  .gal-card-wrap {
+    width: clamp(230px, 78vw, 315px);
+  }
+
+  .gal-lightbox-key-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gal-lightbox-shutter-flash,
+  .gal-lightbox-rec-dot {
+    animation: none;
+  }
+
+  .gal-lightbox-frame {
+    animation: none;
+  }
+}

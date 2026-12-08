@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { LivingScene } from "@/components/scene/LivingScene";
 import { EventMap } from "@/features/event-map/EventMap";
-import { galleryTitles, menuDetails, menuItems } from "@/content/menu";
+import { GalleryExperience } from "@/features/gallery/components/GalleryExperience";
+import { menuDetails, menuItems } from "@/content/menu";
 import { tips } from "@/content/tips";
 import "./main-menu.css";
 
@@ -21,29 +22,6 @@ function MenuList({ active, onSelect, onActivate }: { active: number; onSelect: 
         </button>
       ))}
     </nav>
-  );
-}
-
-function Gallery({ onClose, onView }: { onClose: () => void; onView: (n: number) => void }) {
-  return (
-    <section className="scene">
-      <button className="back" onClick={onClose}>← MAIN MENU <kbd>ESC</kbd></button>
-      <div className="scene-heading"><p className="eyebrow">STREET STORIES</p><h2>GALLERY</h2></div>
-      <div className="gallery-grid">
-        {galleryTitles.map((title, n) => (
-          <button className={`photo photo-${n}`} key={n} onClick={() => onView(n)} aria-label={`View gallery photo ${n + 1}`}><span>{title}</span></button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function ImageViewer({ index, onClose }: { index: number; onClose: () => void }) {
-  return (
-    <div className="viewer" role="dialog" aria-modal="true" aria-label="Gallery image">
-      <button onClick={onClose}>× <span>Close</span></button>
-      <div className={`photo photo-${index}`} />
-    </div>
   );
 }
 
@@ -71,7 +49,7 @@ function LoadingScreen({ tip }: { tip: string }) {
 }
 
 export function MainMenu() {
-  const [active, setActive] = useState(0), [scene, setScene] = useState(""), [viewer, setViewer] = useState(-1), [loading, setLoading] = useState(false), [tip, setTip] = useState("");
+  const [active, setActive] = useState(0), [scene, setScene] = useState(""), [loading, setLoading] = useState(false), [tip, setTip] = useState("");
   const [veil, setVeil] = useState(false), [leaving, setLeaving] = useState(false), fade = useRef<ReturnType<typeof setTimeout> | 0>(0);
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
   const fadeTo = (next: string) => {
@@ -87,13 +65,16 @@ export function MainMenu() {
     setTip(tips[Math.floor(Math.random() * tips.length)]); setLoading(true);
     requestAnimationFrame(() => requestAnimationFrame(() => { setScene(selected); setLoading(false); }));
   };
-  const close = () => { setViewer(-1); setScene(""); };
+  const close = () => setScene("");
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (!document.querySelector(".opening.done") || scene === "map" || fade.current) return; // menu keys only once the intro has landed; the map handles its own keys
-      if (e.key === "Escape") { if (viewer >= 0) setViewer(-1); else if (scene) close(); }
-      if (!scene && viewer < 0 && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + menuItems.length) % menuItems.length); }
-      if (!scene && viewer < 0 && e.key === "Enter") { e.preventDefault(); go(menuItems[active]); }
+      if (e.key === "Escape") {
+        if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+        if (scene) close();
+      }
+      if (!scene && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + menuItems.length) % menuItems.length); }
+      if (!scene && e.key === "Enter") { e.preventDefault(); go(menuItems[active]); }
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -115,10 +96,9 @@ export function MainMenu() {
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
         <div className={`scene-layer${scene === "map" && veil ? " closing" : ""}`} key={scene}>
-          {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <Gallery onClose={close} onView={setViewer} /> : <InfoScene title={scene} onClose={close} />}
+          {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : <InfoScene title={scene} onClose={close} />}
         </div>
       )}
-      {viewer >= 0 && <ImageViewer index={viewer} onClose={() => setViewer(-1)} />}
       {loading && <LoadingScreen tip={tip} />}
       <div className={`veil${veil ? " on" : ""}`} aria-hidden="true" />
     </main>
