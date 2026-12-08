@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { CardArtwork } from "@/features/gallery/components/CardArtwork";
 import type { GalleryItem } from "@/content/galleryItems";
 import "@/features/gallery/gallery.css";
@@ -40,36 +41,26 @@ export function CameraLightbox({
 
     const containerEl = scrollContainerRef?.current;
     const savedContainerTop = containerEl ? containerEl.scrollTop : 0;
-    const savedScrollY = window.scrollY;
-    const htmlEl = document.documentElement;
-    const bodyEl = document.body;
-    const scrollbarWidth = window.innerWidth - htmlEl.clientWidth;
 
-    const prevContainerOverflowY = containerEl ? containerEl.style.overflowY : "";
-    const prevHtmlOverflowY = htmlEl.style.overflowY;
-    const prevBodyOverflowY = bodyEl.style.overflowY;
-    const prevBodyPaddingRight = bodyEl.style.paddingRight;
-
-    containerEl?.style.setProperty("overflow-y", "hidden");
-    htmlEl.style.setProperty("overflow-y", "hidden");
-    bodyEl.style.setProperty("overflow-y", "hidden");
-    if (scrollbarWidth > 0) {
-      bodyEl.style.paddingRight = `${scrollbarWidth}px`;
-    }
+    // Prevent wheel/touch scrolling on the underlying corridor while keeping
+    // html/body overflow untouched so the page's intro scroll state never resets.
+    const preventUnderlyingScroll = (event: Event) => {
+      event.preventDefault();
+    };
+    const backdropEl = dialogRef.current;
+    backdropEl?.addEventListener("wheel", preventUnderlyingScroll, { passive: false });
+    backdropEl?.addEventListener("touchmove", preventUnderlyingScroll, { passive: false });
 
     closeButtonRef.current?.focus({ preventScroll: true });
 
     const returnFocusEl = returnFocusRef.current;
 
     return () => {
+      backdropEl?.removeEventListener("wheel", preventUnderlyingScroll);
+      backdropEl?.removeEventListener("touchmove", preventUnderlyingScroll);
       if (containerEl) {
-        containerEl.style.setProperty("overflow-y", prevContainerOverflowY);
         containerEl.scrollTo({ top: savedContainerTop, behavior: "instant" });
       }
-      htmlEl.style.setProperty("overflow-y", prevHtmlOverflowY);
-      bodyEl.style.setProperty("overflow-y", prevBodyOverflowY);
-      bodyEl.style.paddingRight = prevBodyPaddingRight;
-      window.scrollTo({ top: savedScrollY, behavior: "instant" });
       returnFocusEl?.focus({ preventScroll: true });
     };
   }, [isOpen, returnFocusRef, scrollContainerRef]);
@@ -119,7 +110,7 @@ export function CameraLightbox({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeIndex, items.length, onChangeIndex, onClose]);
 
-  if (activeIndex === null) {
+  if (activeIndex === null || typeof document === "undefined") {
     return null;
   }
 
@@ -127,7 +118,7 @@ export function CameraLightbox({
   const prevIndex = (activeIndex - 1 + items.length) % items.length;
   const nextIndex = (activeIndex + 1) % items.length;
 
-  return (
+  return createPortal(
     <div
       ref={dialogRef}
       role="dialog"
@@ -203,7 +194,7 @@ export function CameraLightbox({
           <div className="gal-lightbox-meta-bar">
             <div>
               <p className="gal-lightbox-exif-tag">
-                {item.cameraLabel} · ISO 400 · F/2.8 · {item.timestamp}
+                {item.cameraLabel} · {item.timestamp}
               </p>
               <h2 className="gal-lightbox-title">{item.title}</h2>
               <p className="gal-lightbox-caption">{item.caption}</p>
@@ -236,6 +227,7 @@ export function CameraLightbox({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

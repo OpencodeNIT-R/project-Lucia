@@ -640,27 +640,31 @@ export function drawRiverfrontScene({
     const palmH = Math.max(460, height * 1.04);
     const palmSink = Math.round(palmH * 0.155);
 
-    const leftW = palmH * (assets.palmLeft.width / assets.palmLeft.height);
-    const leftX = -leftW * 0.3 + smoothMX * -16;
-    const leftPivotX = leftX + leftW * 0.72;
-    const leftPivotY = height + palmSink + smoothMY * -6;
-    const leftSway = Math.sin(t * 0.8) * 0.018;
-    ctx.save();
-    ctx.translate(leftPivotX, leftPivotY);
-    ctx.rotate(leftSway);
-    drawLitSprite(ctx, assets.palmLeft, leftX - leftPivotX, -palmH, leftW, palmH, nightBlend);
-    ctx.restore();
+    if (assets.palmLeft) {
+      const leftW = palmH * (assets.palmLeft.width / assets.palmLeft.height);
+      const leftX = -leftW * 0.3 + smoothMX * -16;
+      const leftPivotX = leftX + leftW * 0.72;
+      const leftPivotY = height + palmSink + smoothMY * -6;
+      const leftSway = Math.sin(t * 0.8) * 0.018;
+      ctx.save();
+      ctx.translate(leftPivotX, leftPivotY);
+      ctx.rotate(leftSway);
+      drawLitSprite(ctx, assets.palmLeft, leftX - leftPivotX, -palmH, leftW, palmH, nightBlend);
+      ctx.restore();
+    }
 
-    const rightW = palmH * (assets.palmRight.width / assets.palmRight.height);
-    const rightX = width - rightW * 0.7 + smoothMX * -16;
-    const rightPivotX = rightX + rightW * 0.28;
-    const rightPivotY = height + palmSink + smoothMY * -6;
-    const rightSway = Math.sin(t * 0.8 + 1.4) * 0.018;
-    ctx.save();
-    ctx.translate(rightPivotX, rightPivotY);
-    ctx.rotate(rightSway);
-    drawLitSprite(ctx, assets.palmRight, rightX - rightPivotX, -palmH, rightW, palmH, nightBlend);
-    ctx.restore();
+    if (assets.palmRight) {
+      const rightW = palmH * (assets.palmRight.width / assets.palmRight.height);
+      const rightX = width - rightW * 0.7 + smoothMX * -16;
+      const rightPivotX = rightX + rightW * 0.28;
+      const rightPivotY = height + palmSink + smoothMY * -6;
+      const rightSway = Math.sin(t * 0.8 + 1.4) * 0.018;
+      ctx.save();
+      ctx.translate(rightPivotX, rightPivotY);
+      ctx.rotate(rightSway);
+      drawLitSprite(ctx, assets.palmRight, rightX - rightPivotX, -palmH, rightW, palmH, nightBlend);
+      ctx.restore();
+    }
   }
 
   // Peripheral velocity speed streaks scaled by scroll velocity
