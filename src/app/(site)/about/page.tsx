@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import { routes } from "@/config/routes";
+import { AboutPage as AboutFeature } from "@/features/about/pages/AboutPage";
 
 const { label } = routes.about;
 
 export const metadata: Metadata = { title: label };
 
 export default function AboutPage() {
-  return (
-    <main className="space-y-2 px-4 py-8">
-      <h1 className="text-2xl font-semibold">{label}</h1>
-      <p>Content coming soon.</p>
-    </main>
-  );
+  return <AboutFeature />;
 }
