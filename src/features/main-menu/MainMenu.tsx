@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LivingScene } from "@/components/scene/LivingScene";
 import { EventMap } from "@/features/event-map/EventMap";
 import { GalleryExperience } from "@/features/gallery/components/GalleryExperience";
+import { SponsorsPage } from "@/features/sponsors/pages/SponsorsPage";
 import { menuDetails, menuItems } from "@/content/menu";
 import { tips } from "@/content/tips";
 import "./main-menu.css";
@@ -61,7 +62,8 @@ export function MainMenu() {
   useEffect(() => () => { if (fade.current) clearTimeout(fade.current); }, []);
   const go = (target: string) => {
     if (target === "EVENT MAP") return fadeTo("map");
-    const selected = target === "GALLERY" ? "gallery" : target;
+    const selected =
+      target === "GALLERY" ? "gallery" : target === "SPONSORS" ? "sponsors" : target;
     setTip(tips[Math.floor(Math.random() * tips.length)]); setLoading(true);
     requestAnimationFrame(() => requestAnimationFrame(() => { setScene(selected); setLoading(false); }));
   };
@@ -96,7 +98,7 @@ export function MainMenu() {
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
         <div className={`scene-layer${scene === "map" && veil ? " closing" : ""}`} key={scene}>
-          {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : <InfoScene title={scene} onClose={close} />}
+          {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : scene === "sponsors" ? <SponsorsPage onClose={close} /> : <InfoScene title={scene} onClose={close} />}
         </div>
       )}
       {loading && <LoadingScreen tip={tip} />}
