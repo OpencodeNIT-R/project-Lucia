@@ -1,0 +1,1384 @@
+/* ============================================================================
+   HACKNITR 8.0 — VICE CITY SUNSET SPONSORS EXPERIENCE
+   Scoped under .vc-app and harmonized with app/globals.css theme tokens
+   (--ink, --pink, --yellow, --purple, --sky, --teal, --font-barlow, --font-anton)
+   ============================================================================ */
+
+.vc-app {
+  --vc-sky-lavender: #8c5eb8;
+  --vc-sky-pink: #ee8bb8;
+  --vc-sky-peach: #f9b38f;
+  --vc-sky-butter: #ffe7a8;
+  --vc-plum-ink: #472056;
+  --vc-plum-deep: #361645;
+  --vc-rose-brush: #ff69ad;
+  --vc-cream-white: #fff9f2;
+  --vc-billboard-yellow: #ffe8b5;
+  --vc-billboard-pink: #f6a0c6;
+
+  --vc-font-display: var(--font-barlow), 'Barlow Condensed', var(--font-anton), sans-serif;
+  --vc-font-tech: var(--font-chakra), 'Chakra Petch', var(--font-barlow), sans-serif;
+  --vc-font-sans: 'Inter', var(--font-barlow), system-ui, -apple-system, sans-serif;
+
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  background: linear-gradient(180deg, #8c5eb8 0%, #6b4182 50%, #4b255d 100%);
+  color: var(--vc-cream-white);
+  font-family: var(--vc-font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vc-app *,
+.vc-app *::before,
+.vc-app *::after {
+  box-sizing: border-box;
+}
+
+.vc-app a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Scroll container when hosted inside MainMenu overlay (mirrors .gal-overlay-scroll) */
+.vc-overlay-scroll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  background: #4b255d;
+}
+
+/* ============================================================================
+   TOP NAVIGATION BAR (EXACT REFERENCE MATCH)
+   ============================================================================ */
+.vc-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  padding: 18px 40px;
+  transition: background 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease;
+}
+
+.vc-header.is-scrolled {
+  padding: 12px 40px;
+  background: rgba(114, 65, 146, 0.82);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(45, 16, 62, 0.25);
+}
+
+.vc-header-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.vc-header-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.vc-brand {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 0.88;
+  flex-shrink: 0;
+}
+
+.vc-brand-main {
+  font-family: var(--vc-font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(64, 24, 82, 0.45);
+}
+
+.vc-brand-ver {
+  align-self: center;
+  font-family: var(--vc-font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-style: italic;
+  color: #ff94c4;
+  text-shadow: 0 2px 8px rgba(64, 24, 82, 0.4);
+}
+
+.vc-header-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.28));
+}
+
+.vc-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.vc-nav-item {
+  font-family: var(--vc-font-tech);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.92);
+  transition: color 0.2s ease;
+}
+
+.vc-nav-item:hover {
+  color: var(--vc-billboard-yellow);
+}
+
+.vc-nav-pipe {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.72rem;
+}
+
+.vc-register-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-family: var(--vc-font-tech);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  background: rgba(255, 152, 200, 0.24);
+  border: 1.5px solid rgba(255, 206, 228, 0.85);
+  box-shadow: 0 0 18px rgba(255, 134, 194, 0.35);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vc-register-pill:hover {
+  background: rgba(255, 105, 173, 0.46);
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px rgba(255, 134, 194, 0.65);
+}
+
+/* ============================================================================
+   HERO VICE CITY SKYLINE STAGE (16:9 LAYERED CITY)
+   ============================================================================ */
+.vc-skyline-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 540px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #8b5db5 0%, #ee8bb8 55%, #f9b38f 100%);
+}
+
+.vc-layer-sky,
+.vc-layer-city,
+.vc-layer-palms {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.vc-layer-sky {
+  z-index: 3;
+  pointer-events: none;
+}
+
+.vc-layer-city {
+  z-index: 2;
+}
+
+.vc-city-plate {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.vc-layer-palms {
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   HERO CENTER TYPOGRAPHY ("OUR SPONSORS")
+   ============================================================================ */
+.vc-hero-heading-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  top: 17.5%;
+  z-index: 9;
+  text-align: center;
+  pointer-events: none;
+  width: min(680px, 86vw);
+}
+
+.vc-hero-kicker {
+  display: block;
+  font-family: var(--vc-font-display);
+  font-size: clamp(1.35rem, 2.5vw, 2.35rem);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: var(--vc-cream-white);
+  text-shadow: 0 3px 12px rgba(96, 40, 108, 0.42);
+}
+
+.vc-hero-main {
+  margin: -6px 0 0;
+  font-family: var(--vc-font-display);
+  font-size: clamp(3.3rem, 7.6vw, 7.4rem);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 0.88;
+  letter-spacing: 0.03em;
+  color: var(--vc-cream-white);
+  text-shadow:
+    0 4px 0 rgba(164, 78, 138, 0.35),
+    0 12px 28px rgba(90, 35, 102, 0.38);
+}
+
+.vc-hero-brush {
+  width: clamp(190px, 28vw, 340px);
+  height: clamp(8px, 1vw, 13px);
+  margin: 4px auto 10px;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 105, 173, 0.92) 22%,
+      rgba(255, 118, 180, 0.95) 75%,
+      transparent 100%);
+  transform: skewX(-28deg) rotate(-2deg);
+  border-radius: 999px;
+  box-shadow: 0 2px 12px rgba(255, 105, 173, 0.55);
+}
+
+.vc-hero-sub {
+  margin: 0;
+  font-family: var(--vc-font-tech);
+  font-size: clamp(0.62rem, 1.05vw, 0.96rem);
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  color: rgba(255, 250, 244, 0.95);
+  text-shadow: 0 2px 10px rgba(96, 40, 108, 0.45);
+}
+
+.vc-scroll-cue {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(71, 32, 86, 0.62);
+  border: 1px solid rgba(255, 220, 185, 0.55);
+  backdrop-filter: blur(6px);
+  font-family: var(--vc-font-tech);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #fff6ea;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.vc-scroll-cue:hover {
+  background: rgba(255, 105, 173, 0.55);
+  transform: translateX(-50%) translateY(2px);
+}
+
+.vc-scroll-chev {
+  color: var(--vc-billboard-yellow);
+  animation: vcFloatDown 1.6s ease-in-out infinite;
+}
+
+/* ============================================================================
+   INDEPENDENT AMBIENT ANIMATIONS (CLOUDS, BIRDS, HELICOPTER, FERRIS, WATER, PALMS)
+   ============================================================================ */
+/* 1. Parallax Clouds */
+.vc-clouds-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.vc-cloud-band {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 36%;
+  top: 4%;
+  will-change: transform;
+}
+
+.vc-cloud-band--slow {
+  animation: vcCloudDrift 78s linear infinite;
+}
+
+.vc-cloud-band--mid {
+  top: 10%;
+  animation: vcCloudDriftReverse 96s linear infinite;
+}
+
+.vc-cloud {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(18px);
+}
+
+.vc-cloud--1 {
+  left: 12%;
+  top: 12%;
+  width: 240px;
+  height: 34px;
+  background: rgba(255, 200, 182, 0.24);
+}
+
+.vc-cloud--2 {
+  left: 48%;
+  top: 6%;
+  width: 300px;
+  height: 38px;
+  background: rgba(255, 186, 214, 0.2);
+}
+
+.vc-cloud--3 {
+  left: 78%;
+  top: 18%;
+  width: 210px;
+  height: 28px;
+  background: rgba(255, 224, 172, 0.22);
+}
+
+.vc-cloud--4 {
+  left: 22%;
+  top: 24%;
+  width: 220px;
+  height: 26px;
+  background: rgba(255, 212, 188, 0.18);
+}
+
+.vc-cloud--5 {
+  left: 66%;
+  top: 20%;
+  width: 260px;
+  height: 30px;
+  background: rgba(255, 192, 222, 0.18);
+}
+
+/* 2. Bird Flocks */
+.vc-birds-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.vc-flock {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  will-change: transform, opacity;
+}
+
+.vc-flock--1 {
+  top: 24%;
+  left: -8%;
+  animation: vcFlockArcA 32s linear infinite;
+}
+
+.vc-flock--2 {
+  top: 18%;
+  left: -10%;
+  animation: vcFlockArcB 44s linear infinite;
+  animation-delay: -14s;
+}
+
+.vc-flock--3 {
+  top: 30%;
+  left: -6%;
+  animation: vcFlockArcA 38s linear infinite;
+  animation-delay: -24s;
+}
+
+.vc-bird-svg {
+  animation: vcWingFlap 0.9s ease-in-out infinite alternate;
+}
+
+/* 3. Flying Helicopter */
+.vc-heli-flight {
+  position: absolute;
+  top: 11%;
+  left: -14%;
+  width: clamp(78px, 9.2vw, 145px);
+  z-index: 5;
+  pointer-events: none;
+  animation: vcHeliTraverse 34s linear infinite;
+  will-change: transform;
+}
+
+.vc-heli-bob {
+  animation: vcHeliBob 3.8s ease-in-out infinite;
+}
+
+.vc-heli-svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 12px rgba(68, 28, 82, 0.25));
+}
+
+.vc-heli-main-rotor {
+  transform-origin: 76px 14px;
+  animation: vcRotorSpin 0.16s linear infinite;
+}
+
+.vc-heli-tail-rotor {
+  transform-origin: 157px 24px;
+  animation: vcTailRotorSpin 0.12s linear infinite;
+}
+
+.vc-heli-strobe {
+  animation: vcStrobe 1.4s ease-in-out infinite;
+}
+
+/* 4. Softly Illuminating City Windows */
+.vc-city-windows {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.vc-win-dot {
+  position: absolute;
+  width: 4px;
+  height: 6px;
+  border-radius: 1px;
+  animation: vcWindowGlow 4.5s ease-in-out infinite alternate;
+}
+
+.vc-win-dot--gold {
+  background: #ffe9a8;
+  box-shadow: 0 0 8px rgba(255, 233, 168, 0.85);
+}
+
+.vc-win-dot--pink {
+  background: #ff9fd0;
+  box-shadow: 0 0 8px rgba(255, 159, 208, 0.85);
+}
+
+.vc-win-dot--peach {
+  background: #ffc89d;
+  box-shadow: 0 0 8px rgba(255, 200, 157, 0.8);
+}
+
+/* 6. Waterfront Ripples & Sunset Shimmer */
+.vc-waterfront-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10.6%;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vc-water-ripple-band {
+  position: absolute;
+  inset: 0;
+  filter: url(#vc-water-ripple);
+  opacity: 0.72;
+}
+
+.vc-water-plate-slice {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 943%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.vc-water-shimmer-bands {
+  position: absolute;
+  inset: 0;
+}
+
+.vc-shimmer-streak {
+  position: absolute;
+  height: 3px;
+  border-radius: 999px;
+  filter: blur(2px);
+}
+
+.vc-shimmer-streak--gold {
+  left: 38%;
+  top: 28%;
+  width: 24%;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 170, 0.85), transparent);
+  animation: vcWaterShimmer 3.8s ease-in-out infinite alternate;
+}
+
+.vc-shimmer-streak--pink {
+  left: 16%;
+  top: 56%;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 134, 198, 0.65), transparent);
+  animation: vcWaterShimmer 4.8s ease-in-out infinite alternate-reverse;
+}
+
+.vc-shimmer-streak--peach {
+  right: 14%;
+  top: 42%;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgba(255, 198, 148, 0.65), transparent);
+  animation: vcWaterShimmer 4.2s ease-in-out infinite alternate;
+}
+
+/* 7. Gently Swaying Foreground Palm Leaves (masked slices of reference crowns) */
+.vc-palms-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.vc-palm-sway {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.vc-palm-slice {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vc-palm-sway--left {
+  transform-origin: 6% 18%;
+  mask-image: radial-gradient(ellipse 16% 24% at 6% 15%, #000 45%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 16% 24% at 6% 15%, #000 45%, transparent 90%);
+  animation: vcPalmSwayA 6.4s ease-in-out infinite;
+}
+
+.vc-palm-sway--right {
+  transform-origin: 95% 24%;
+  mask-image: radial-gradient(ellipse 15% 22% at 94% 23%, #000 45%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 15% 22% at 94% 23%, #000 45%, transparent 90%);
+  animation: vcPalmSwayB 7.9s ease-in-out infinite;
+}
+
+/* ============================================================================
+   22 INTERACTIVE CITY BILLBOARDS (INTEGRATED INTO BUILDING FACADES)
+   ============================================================================ */
+.vc-billboards-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.vc-city-billboard {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  cursor: pointer;
+  outline: none;
+  animation: vcBillboardFlicker 8s ease-in-out infinite;
+  transition: filter 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vc-billboard-surface {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6% 8%;
+  /* Subtle translucent warmth so underlying palm-sunset billboard art shines through */
+  background: radial-gradient(ellipse at center,
+      rgba(255, 240, 200, 0.22) 0%,
+      rgba(255, 168, 210, 0.1) 70%,
+      transparent 100%);
+  border: 1px solid rgba(255, 224, 188, 0.42);
+  box-shadow: 0 0 12px rgba(255, 178, 212, 0.35);
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vc-billboard-logo-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vc-city-billboard:hover,
+.vc-city-billboard:focus-visible {
+  z-index: 30;
+  filter: brightness(1.14);
+}
+
+.vc-city-billboard:hover .vc-billboard-surface,
+.vc-city-billboard:focus-visible .vc-billboard-surface {
+  background: radial-gradient(ellipse at center,
+      rgba(255, 246, 218, 0.42) 0%,
+      rgba(255, 152, 206, 0.22) 75%,
+      transparent 100%);
+  border: 2px solid #ff8ec6;
+  box-shadow:
+    0 0 22px rgba(255, 128, 194, 0.85),
+    inset 0 0 14px rgba(255, 240, 190, 0.55);
+}
+
+.vc-city-billboard:hover .vc-billboard-logo-stage,
+.vc-city-billboard:focus-visible .vc-billboard-logo-stage {
+  transform: scale(1.06);
+}
+
+/* Sponsor Logo Image & Placeholder Typography inside City Billboards */
+.vc-billboard-logo-img {
+  max-width: 92%;
+  max-height: 86%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(71, 32, 86, 0.25));
+}
+
+.vc-billboard-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  color: #4b2059;
+}
+
+.vc-placeholder-glyph {
+  display: inline-flex;
+  color: #5b2669;
+}
+
+.vc-glyph-svg {
+  width: clamp(11px, 1.3vw, 24px);
+  height: auto;
+}
+
+.vc-placeholder-text {
+  font-family: var(--vc-font-display);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.65);
+}
+
+/* Scale typography proportionally to billboard tier */
+.vc-tier--title .vc-placeholder-text {
+  font-size: clamp(0.85rem, 1.9vw, 2.1rem);
+}
+
+.vc-tier--title .vc-glyph-svg {
+  width: clamp(18px, 2.4vw, 36px);
+}
+
+.vc-tier--platinum .vc-placeholder-text {
+  font-size: clamp(0.65rem, 1.1vw, 1.25rem);
+}
+
+.vc-tier--gold .vc-placeholder-text {
+  font-size: clamp(0.5rem, 0.78vw, 0.92rem);
+}
+
+.vc-tier--silver .vc-placeholder-text,
+.vc-tier--partner .vc-placeholder-text {
+  font-size: clamp(0.42rem, 0.62vw, 0.74rem);
+}
+
+.vc-tier--silver .vc-glyph-svg,
+.vc-tier--partner .vc-glyph-svg {
+  width: clamp(9px, 0.9vw, 15px);
+}
+
+/* Tasteful Hover Tooltip */
+.vc-billboard-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%) translateY(6px);
+  min-width: 170px;
+  max-width: 240px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(65, 26, 80, 0.94);
+  border: 1px solid rgba(255, 198, 224, 0.75);
+  box-shadow: 0 10px 26px rgba(48, 16, 62, 0.48);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 40;
+}
+
+.vc-city-billboard:hover .vc-billboard-tooltip,
+.vc-city-billboard:focus-visible .vc-billboard-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.vc-tooltip-tier {
+  display: block;
+  font-family: var(--vc-font-tech);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #ffb8dc;
+}
+
+.vc-tooltip-name {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--vc-font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.vc-tooltip-tag {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.68rem;
+  color: #ffe8c8;
+}
+
+/* ============================================================================
+   SCROLLABLE SPONSOR TIER DISTRICTS (BELOW THE SKYLINE)
+   ============================================================================ */
+.vc-districts-flow {
+  position: relative;
+  background: linear-gradient(180deg,
+      #633575 0%,
+      #7f4389 28%,
+      #9e5292 58%,
+      #73397c 86%,
+      #4c225d 100%);
+  padding: 68px 24px 54px;
+}
+
+.vc-tier-section {
+  max-width: 1240px;
+  margin: 0 auto 78px;
+}
+
+.vc-tier-header {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.vc-tier-district {
+  display: inline-block;
+  padding: 4px 14px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: rgba(255, 232, 181, 0.16);
+  border: 1px solid rgba(255, 214, 178, 0.5);
+  font-family: var(--vc-font-tech);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--vc-billboard-yellow);
+}
+
+.vc-tier-title {
+  margin: 0;
+  font-family: var(--vc-font-display);
+  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--vc-cream-white);
+  text-shadow: 0 4px 18px rgba(56, 18, 70, 0.45);
+}
+
+.vc-tier-subtitle {
+  margin: 6px 0 0;
+  font-family: var(--vc-font-tech);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: #ffdbe9;
+}
+
+/* Architectural Tier Billboard Layout */
+.vc-tier-billboards {
+  display: grid;
+  gap: 22px;
+}
+
+.vc-tier-billboards--title {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vc-tier-billboards--platinum,
+.vc-tier-billboards--gold {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vc-tier-billboards--silver,
+.vc-tier-billboards--partner {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Pale-yellow to pink sunset palm billboard matching the reference city billboards */
+.vc-showcase-billboard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 20px;
+  min-height: 170px;
+  border-radius: 6px;
+  background: linear-gradient(155deg, #ffe7b3 0%, #fcb6cb 55%, #de86be 100%);
+  border: 2px solid #ffecc8;
+  box-shadow:
+    0 0 24px rgba(255, 166, 208, 0.35),
+    0 12px 28px rgba(48, 16, 62, 0.38);
+  color: #4b2059;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.vc-showcase-billboard--title {
+  min-height: 230px;
+}
+
+.vc-showcase-billboard:hover {
+  transform: translateY(-4px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 0 32px rgba(255, 148, 204, 0.68),
+    0 16px 34px rgba(48, 16, 62, 0.45);
+}
+
+/* Subtle illustrated palm silhouette corner inside each showcase billboard */
+.vc-showcase-palm-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background:
+    radial-gradient(circle at 8% 92%, #7d367f 0, transparent 42%),
+    radial-gradient(circle at 92% 90%, #7d367f 0, transparent 42%);
+}
+
+.vc-showcase-top,
+.vc-showcase-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.vc-showcase-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #4b2059;
+  color: #ffe8be;
+  font-family: var(--vc-font-tech);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.vc-showcase-loc {
+  font-family: var(--vc-font-tech);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #6b3074;
+}
+
+.vc-showcase-logo-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 8px;
+}
+
+.vc-billboard-logo-img--showcase {
+  max-height: 74px;
+}
+
+.vc-billboard-placeholder--showcase .vc-glyph-svg {
+  width: 30px;
+}
+
+.vc-billboard-placeholder--showcase .vc-placeholder-text {
+  font-size: 1.55rem;
+}
+
+.vc-showcase-billboard--title .vc-billboard-placeholder--showcase .vc-placeholder-text {
+  font-size: 2.2rem;
+}
+
+.vc-showcase-name {
+  font-family: var(--vc-font-tech);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #4b2059;
+}
+
+.vc-showcase-visit {
+  font-family: var(--vc-font-tech);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #7d2568;
+}
+
+/* Final Partner CTA */
+.vc-partner-cta-section {
+  max-width: 920px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.vc-partner-marquee {
+  padding: 38px 28px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(255, 232, 184, 0.18), rgba(255, 146, 198, 0.22));
+  border: 1.5px solid rgba(255, 224, 188, 0.55);
+  box-shadow: 0 18px 46px rgba(44, 14, 58, 0.38);
+}
+
+.vc-cta-heading {
+  margin: 6px 0 8px;
+  font-family: var(--vc-font-display);
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.vc-cta-copy {
+  margin: 0 auto 24px;
+  max-width: 520px;
+  font-size: 0.96rem;
+  color: #ffe8f2;
+}
+
+.vc-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.vc-cta-primary,
+.vc-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 26px;
+  border-radius: 999px;
+  font-family: var(--vc-font-tech);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vc-cta-primary {
+  background: linear-gradient(90deg, #ffe3a3, #ff99c6);
+  color: #461c52;
+  box-shadow: 0 0 24px rgba(255, 174, 208, 0.5);
+}
+
+.vc-cta-secondary {
+  border: 1.5px solid rgba(255, 232, 194, 0.72);
+  color: #ffffff;
+}
+
+.vc-cta-primary:hover,
+.vc-cta-secondary:hover {
+  transform: translateY(-2px);
+}
+
+.vc-page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 34px;
+  font-family: var(--vc-font-tech);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: rgba(255, 236, 244, 0.78);
+}
+
+.vc-page-footer code {
+  color: var(--vc-billboard-yellow);
+}
+
+/* ============================================================================
+   KEYFRAME ANIMATIONS (SMOOTH 60 FPS GPU TRANSFORMS)
+   ============================================================================ */
+@keyframes vcCloudDrift {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(4%, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+}
+
+@keyframes vcCloudDriftReverse {
+  0% {
+    transform: translate3d(4%, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(-4%, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(4%, 0, 0);
+  }
+}
+
+@keyframes vcFlockArcA {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.92;
+  }
+
+  50% {
+    transform: translate3d(58vw, -48px, 0);
+    opacity: 0.92;
+  }
+
+  92% {
+    opacity: 0.85;
+  }
+
+  100% {
+    transform: translate3d(118vw, -12px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes vcFlockArcB {
+  0% {
+    transform: translate3d(118vw, 12px, 0) scaleX(-1);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.88;
+  }
+
+  50% {
+    transform: translate3d(55vw, -36px, 0) scaleX(-1);
+    opacity: 0.88;
+  }
+
+  90% {
+    opacity: 0.82;
+  }
+
+  100% {
+    transform: translate3d(-12vw, 8px, 0) scaleX(-1);
+    opacity: 0;
+  }
+}
+
+@keyframes vcWingFlap {
+  0% {
+    transform: scaleY(1) translateY(0);
+  }
+
+  100% {
+    transform: scaleY(0.52) translateY(1.5px);
+  }
+}
+
+@keyframes vcHeliTraverse {
+  0% {
+    transform: translate3d(122vw, 14px, 0);
+  }
+
+  25% {
+    transform: translate3d(88vw, 0px, 0);
+  }
+
+  55% {
+    transform: translate3d(48vw, -12px, 0);
+  }
+
+  82% {
+    transform: translate3d(14vw, 6px, 0);
+  }
+
+  100% {
+    transform: translate3d(-20vw, 10px, 0);
+  }
+}
+
+@keyframes vcHeliBob {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes vcRotorSpin {
+  0% {
+    transform: scaleX(1);
+  }
+
+  50% {
+    transform: scaleX(0.18);
+  }
+
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes vcTailRotorSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vcStrobe {
+
+  0%,
+  72%,
+  100% {
+    opacity: 0.25;
+  }
+
+  76%,
+  84% {
+    opacity: 1;
+  }
+}
+
+@keyframes vcWindowGlow {
+  0% {
+    opacity: 0.18;
+  }
+
+  100% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes vcWaterShimmer {
+  0% {
+    opacity: 0.35;
+    transform: scaleX(0.92);
+  }
+
+  100% {
+    opacity: 0.9;
+    transform: scaleX(1.06);
+  }
+}
+
+@keyframes vcBillboardFlicker {
+
+  0%,
+  92%,
+  96%,
+  100% {
+    filter: brightness(1);
+  }
+
+  94% {
+    filter: brightness(0.92);
+  }
+
+  95% {
+    filter: brightness(1.04);
+  }
+}
+
+@keyframes vcPalmSwayA {
+
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+
+  50% {
+    transform: rotate(2.1deg);
+  }
+}
+
+@keyframes vcPalmSwayB {
+
+  0%,
+  100% {
+    transform: rotate(1.4deg);
+  }
+
+  50% {
+    transform: rotate(-1.8deg);
+  }
+}
+
+@keyframes vcPalmSwayC {
+
+  0%,
+  100% {
+    transform: rotate(-1.1deg);
+  }
+
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes vcFloatDown {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* ============================================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================================ */
+@media (max-width: 1024px) {
+  .vc-header {
+    padding: 14px 20px;
+  }
+
+  .vc-tier-billboards--platinum,
+  .vc-tier-billboards--gold,
+  .vc-tier-billboards--silver,
+  .vc-tier-billboards--partner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+
+  .vc-header-rule,
+  .vc-nav-pipe {
+    display: none;
+  }
+
+  .vc-header-inner {
+    justify-content: space-between;
+  }
+
+  .vc-nav {
+    gap: 8px;
+  }
+
+  .vc-nav-item {
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+  }
+
+  .vc-register-pill {
+    padding: 6px 12px;
+    font-size: 0.64rem;
+  }
+
+  .vc-skyline-stage {
+    aspect-ratio: 16 / 10;
+    min-height: 360px;
+  }
+
+  .vc-hero-heading-wrap {
+    top: 22%;
+  }
+
+  /* Keep hero billboards clean on small mobile while tier sections below show every sponsor clearly */
+  .vc-tier--silver,
+  .vc-tier--partner {
+    display: none;
+  }
+
+  .vc-tier-billboards--title,
+  .vc-tier-billboards--platinum,
+  .vc-tier-billboards--gold,
+  .vc-tier-billboards--silver,
+  .vc-tier-billboards--partner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-overlay-scroll {
+    scroll-behavior: auto;
+  }
+
+  .vc-cloud-band,
+  .vc-flock,
+  .vc-bird-svg,
+  .vc-heli-flight,
+  .vc-heli-bob,
+  .vc-heli-main-rotor,
+  .vc-heli-tail-rotor,
+  .vc-heli-strobe,
+  .vc-win-dot,
+  .vc-shimmer-streak,
+  .vc-frond,
+  .vc-city-billboard,
+  .vc-scroll-chev {
+    animation: none !important;
+  }
+}
