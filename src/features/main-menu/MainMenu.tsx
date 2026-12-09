@@ -5,12 +5,20 @@ import { LivingScene } from "@/components/scene/LivingScene";
 import { EventMap } from "@/features/event-map/EventMap";
 import { GalleryExperience } from "@/features/gallery/components/GalleryExperience";
 import { SponsorsPage } from "@/features/sponsors/pages/SponsorsPage";
+import { CoconutPalm } from "@/features/coconut/CoconutPalm";
+import { CoconutPuzzle } from "@/features/coconut/CoconutPuzzle";
+import { coconutPuzzles } from "@/content/coconut-puzzles";
 import { menuDetails, menuItems } from "@/content/menu";
 import { tips } from "@/content/tips";
 import "./main-menu.css";
 
-function CityBackdrop() {
-  return <div className="backdrop" aria-hidden="true"><LivingScene variant="backdrop" /></div>;
+// The palm on the right hides the coconut easter egg (src/features/coconut).
+function CityBackdrop({ onLetter }: { onLetter: (from: DOMRect) => boolean }) {
+  return (
+    <div className="backdrop" aria-hidden="true">
+      <LivingScene variant="backdrop" slots={{ "palm-right": (img, box) => <CoconutPalm img={img} box={box} onOpen={onLetter} /> }} />
+    </div>
+  );
 }
 
 function MenuList({ active, onSelect, onActivate }: { active: number; onSelect: (i: number) => void; onActivate: (item: string) => void }) {
@@ -51,7 +59,7 @@ function LoadingScreen({ tip }: { tip: string }) {
 
 export function MainMenu() {
   const [active, setActive] = useState(0), [scene, setScene] = useState(""), [loading, setLoading] = useState(false), [tip, setTip] = useState("");
-  const [veil, setVeil] = useState(false), [leaving, setLeaving] = useState(false), fade = useRef<ReturnType<typeof setTimeout> | 0>(0);
+  const [veil, setVeil] = useState(false), [leaving, setLeaving] = useState(false), [puzzle, setPuzzle] = useState(0), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), fade = useRef<ReturnType<typeof setTimeout> | 0>(0);
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
   const fadeTo = (next: string) => {
     if (fade.current) return;
@@ -68,6 +76,12 @@ export function MainMenu() {
     requestAnimationFrame(() => requestAnimationFrame(() => { setScene(selected); setLoading(false); }));
   };
   const close = () => setScene("");
+  // The coconut's letter was clicked: open a random puzzle, flying in from where the letter floated.
+  const openLetter = (from: DOMRect) => {
+    if (scene || loading || fade.current) return false;
+    setPuzzle(Math.floor(Math.random() * coconutPuzzles.length)); setLetterFrom(from); setScene("coconut");
+    return true;
+  };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (!document.querySelector(".opening.done") || scene === "map" || fade.current) return; // menu keys only once the intro has landed; the map handles its own keys
@@ -84,7 +98,7 @@ export function MainMenu() {
 
   return (
     <main className={`game${leaving ? " leaving" : ""}`}>
-      <CityBackdrop />
+      <CityBackdrop onLetter={openLetter} />
       <header className="brand">
         <p>WELCOME TO</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- the intro reads this element's box and fades it in; next/image would wrap it */}
@@ -98,7 +112,8 @@ export function MainMenu() {
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
         <div className={`scene-layer${scene === "map" && veil ? " closing" : ""}`} key={scene}>
-          {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : scene === "sponsors" ? <SponsorsPage onClose={close} /> : <InfoScene title={scene} onClose={close} />}
+          {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : scene === "sponsors" ? <SponsorsPage onClose={close} />
+            : scene === "coconut" ? <CoconutPuzzle index={puzzle} from={letterFrom} onClose={close} /> : <InfoScene title={scene} onClose={close} />}
         </div>
       )}
       {loading && <LoadingScreen tip={tip} />}
