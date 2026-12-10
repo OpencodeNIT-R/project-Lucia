@@ -1,0 +1,116 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { events, type EventType } from "@/content/events";
+import "./timeline.css";
+
+// The schedule as a winding road you scroll down (same data as the event map, src/content/events.ts).
+// The road draws itself up to a marker that follows the scroll; each level pops in as the marker reaches it.
+const N = events.length;
+const VW = 1000, TOP = 150, STEP = 230, DAY_GAP = 150, END = 230; // road geometry in viewBox units (x across 0-1000, y in px)
+const key = new Set<EventType>(["code", "ceremony", "judging", "trophy"]); // headline events get the pink accent
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// level positions: zig-zag left/right, extra room before each new day for its banner
+const pts: { x: number; y: number; dayStart: boolean }[] = [];
+events.forEach((e, i) => {
+  const dayStart = i === 0 || e.day !== events[i - 1].day;
+  const y = i === 0 ? TOP + DAY_GAP : pts[i - 1].y + STEP + (dayStart ? DAY_GAP : 0);
+  pts.push({ x: i % 2 ? 700 : 300, y, dayStart });
+});
+const H = pts[N - 1].y + END;
+// S-curves with vertical tangents at each level, so the road swings smoothly between sides. Built at the column's real pixel width
+// (no stretched viewBox), so the drawn line, its length and the marker all agree.
+const roadPath = (w: number) => {
+  const X = (x: number) => (x / VW) * w;
+  let d = `M${X(500)} 0 C${X(500)} ${TOP * 0.6} ${X(pts[0].x)} ${pts[0].y - STEP * 0.6} ${X(pts[0].x)} ${pts[0].y}`;
+  for (let i = 1; i < N; i++) {
+    const a = pts[i - 1], b = pts[i], k = (b.y - a.y) * 0.55;
+    d += ` C${X(a.x)} ${a.y + k} ${X(b.x)} ${b.y - k} ${X(b.x)} ${b.y}`;
+  }
+  return d + ` C${X(pts[N - 1].x)} ${pts[N - 1].y + END * 0.5} ${X(500)} ${H - END * 0.5} ${X(500)} ${H - 40}`;
+};
+
+export function Timeline({ onClose }: { onClose: () => void }) {
+  const root = useRef<HTMLElement>(null), road = useRef<SVGPathElement>(null), lit = useRef<SVGPathElement>(null), marker = useRef<HTMLDivElement>(null);
+  const column = useRef<HTMLDivElement>(null);
+  const [reached, setReached] = useState(0), [w, setW] = useState(VW);
+  const d = roadPath(w);
+
+  useEffect(() => { // track the column width so the road is drawn at real size
+    const ro = new ResizeObserver(([entry]) => setW(Math.round(entry.contentRect.width)));
+    ro.observe(column.current!);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = root.current!, path = road.current!, total = path.getTotalLength();
+    lit.current!.style.strokeDasharray = String(total);
+    // sample the road once; y only ever increases along it, so "where is the road at this height" is a binary search
+    const S = 400, samples = Array.from({ length: S + 1 }, (_, i) => { const p = path.getPointAtLength((total * i) / S); return [(total * i) / S, p.x, p.y]; });
+    const at = (y: number) => {
+      let lo = 0, hi = S;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (samples[m][2] < y) lo = m + 1; else hi = m; }
+      return samples[lo];
+    };
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const r = column.current!.getBoundingClientRect(), view = el.getBoundingClientRect();
+      const y = Math.min(Math.max(view.top + view.height * 0.55 - r.top, 0), H); // the marker rides at 55% of the screen height
+      const [len, x, py] = at(y);
+      lit.current!.style.strokeDashoffset = String(total - len);
+      marker.current!.style.transform = `translate(${x}px,${py}px)`;
+      setReached(pts.filter((p) => p.y <= y + 1).length);
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    draw();
+    el.addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    return () => { cancelAnimationFrame(frame); el.removeEventListener("scroll", queue); removeEventListener("resize", queue); };
+  }, [d]); // re-sample when the road is redrawn at a new width
+
+  return (
+    <section className="scene timeline" ref={root}>
+      <header className="tl-head">
+        <button className="back" onClick={onClose}>← MAIN MENU <kbd>ESC</kbd></button>
+        <div className="tl-title">
+          <p className="eyebrow">HACKNITR 8.0 • NIT ROURKELA</p>
+          <h2>TIMELINE</h2>
+        </div>
+        <p className="tl-count"><b>{pad(reached)}</b>/{pad(N)}</p>
+      </header>
+
+      <div className="tl-road" ref={column} style={{ height: H }}>
+        <svg className="tl-svg" viewBox={`0 0 ${w} ${H}`} aria-hidden="true">
+          <path className="tl-path-base" d={d} />
+          <path className="tl-path-dash" d={d} />
+          <path className="tl-path-lit" d={d} ref={lit} />
+          <path d={d} ref={road} fill="none" stroke="none" />
+        </svg>
+        <div className="tl-marker" ref={marker} aria-hidden="true"><i /></div>
+
+        {events.map((e, i) => {
+          const p = pts[i];
+          return (
+            <div key={e.id}>
+              {p.dayStart && (
+                <p className={`tl-day${reached > i || p.y - DAY_GAP * 0.6 < 0 ? " is-on" : ""}`} style={{ top: p.y - DAY_GAP * 0.62 }}><span>DAY</span>{e.day}</p>
+              )}
+              <div className={`tl-level ${p.x < VW / 2 ? "is-left" : "is-right"}${key.has(e.type) ? " is-key" : ""}${i < reached ? " is-on" : ""}`}
+                style={{ left: `${(p.x / VW) * 100}%`, top: p.y } as CSSProperties}>
+                <span className="tl-badge"><b>{pad(i + 1)}</b></span>
+                <div className="tl-text">
+                  <h3>{e.name}</h3>
+                  <p>{e.at} · {e.time}</p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        <p className={`tl-finish${reached === N ? " is-on" : ""}`} style={{ top: H - 40 }}>FINISH</p>
+      </div>
+      <p className={`tl-hint${reached > 1 ? " is-off" : ""}`} aria-hidden="true">SCROLL</p>
+    </section>
+  );
+}

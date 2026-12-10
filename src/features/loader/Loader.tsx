@@ -5,7 +5,7 @@ import * as layout from "@/content/scene-layout";
 import "./loader.css";
 
 // Everything the intro and menu draw: scene layers, train, track, birds, wordmark and its mask.
-const layerNames = new Set<string>(["train", "train-blur", "track"]);
+const layerNames = new Set<string>(["train", "track"]);
 for (const set of [layout.scene, layout.backdrop]) {
   for (const item of set.items) if (typeof item === "object") layerNames.add(item.name);
   for (const [sprite] of set.birds) layerNames.add(`bird-${sprite}`);

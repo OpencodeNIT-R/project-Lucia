@@ -1,4 +1,4 @@
-export const menuItems = ["REGISTER NOW", "EVENT MAP", "GALLERY", "ABOUT HACKNITR", "SPONSORS", "CONTACT"] as const;
+export const menuItems = ["EVENT MAP", "TIMELINE", "GALLERY", "ABOUT HACKNITR", "SPONSORS", "CONTACT"] as const;
 export type MenuItem = (typeof menuItems)[number];
 
 export const menuDetails: Record<string, [heading: string, body: string]> = {

@@ -13,11 +13,6 @@
   0%{transform:translateX(var(--from));animation-timing-function:cubic-bezier(.3,0,.7,1)}
   68%,100%{transform:translateX(var(--to))}
 }
-/* Motion blur: pre-blurred copies (train-blur.webp, made by assets/cut-layers.mjs, so no live filter) trail behind and fade in with the train's speed (slow out of the temple, fastest mid-run, slowing into the palm). */
-.living-smear{position:absolute;left:0;top:0;opacity:0;transform:translateX(-4%);animation:living-smear 24s infinite;will-change:opacity}
-.living-smear--far{transform:translateX(-9%);animation-name:living-smear-far}
-@keyframes living-smear{0%,6%{opacity:0}24%,44%{opacity:.55}62%,100%{opacity:0}}
-@keyframes living-smear-far{0%,10%{opacity:0}26%,40%{opacity:.3}58%,100%{opacity:0}}
 
 /* Birds: fly right to left, against the train. Each drifts at its own speed (wrapper spans the art width, so 100% = one art width),
    rises and dips gently, and flaps a few times then glides. Sprites face right, so they are mirrored. Negative delays spread them out from the first frame. */
@@ -36,4 +31,4 @@
 .living-grain{z-index:3;inset:-8%;opacity:.1;will-change:transform;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");animation:living-grain .9s steps(6) infinite}
 @keyframes living-grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 
-@media(prefers-reduced-motion:reduce){.living *,.living::before{animation:none!important}.living-smear{display:none}}
+@media(prefers-reduced-motion:reduce){.living *,.living::before{animation:none!important}}

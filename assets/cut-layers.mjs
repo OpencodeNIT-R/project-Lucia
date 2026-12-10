@@ -100,18 +100,6 @@ async function splitSprites() {
   const SCALE = 1640 / m.width;
   const train = await sharp(path.join(cutDir, 'metro-train.png')).flop().resize({ width: 1640 }).webp({ quality: 85 }).toFile(path.join(out, 'train.webp'));
   sizes.train = [train.width, train.height];
-  // motion-blur copy for the smear trail: horizontal box blur on premultiplied pixels (no dark fringe), baked so the page runs no live filter
-  {
-    const { data, info } = await sharp(path.join(out, 'train.webp')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const { width: bw, height: bh } = info, R = 14, o = Buffer.alloc(data.length);
-    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
-      let r = 0, g = 0, b = 0, a = 0;
-      for (let dx = -R; dx <= R; dx++) { const X = x + dx; if (X < 0 || X >= bw) continue; const i = (y * bw + X) * 4, al = data[i + 3]; r += data[i] * al; g += data[i + 1] * al; b += data[i + 2] * al; a += al; }
-      const j = (y * bw + x) * 4;
-      if (a) { o[j] = r / a; o[j + 1] = g / a; o[j + 2] = b / a; o[j + 3] = a / (2 * R + 1); }
-    }
-    await sharp(o, { raw: { width: bw, height: bh, channels: 4 } }).webp({ quality: 80 }).toFile(path.join(out, 'train-blur.webp'));
-  }
   // track: the middle section repeated into one long strip (8 tiles, 1px overlap so no seam)
   const tile = await sharp(path.join(cutDir, 'metro-track-mid.png')).resize({ width: Math.round((capR - capL) * SCALE) }).png().toBuffer(), tm = await sharp(tile).metadata();
   const stripW = 8 * (tm.width - 1) + 1;
