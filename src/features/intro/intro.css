@@ -1,7 +1,7 @@
 /* Hallmark · component: opening scroll reveal · genre: atmospheric · theme: none (project system, palette from the HackNITR brief) · states: 8 · contrast: pass · v2.0.0 */
 /* critique: one idea, the HACKNITR wordmark opens the city and lands as the menu's logo; timeline ported from gta6.bsdesign, art is the project's own */
 :root{
-  --op-ground:var(--purple);
+  --op-ground:#000;
   --op-ink:var(--white);
   --op-shade:rgb(0 0 0/.35);
   --op-focus:var(--yellow);
