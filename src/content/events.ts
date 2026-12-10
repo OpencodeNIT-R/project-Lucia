@@ -15,7 +15,6 @@ export type HackEvent = {
   time: string; venue: string; x: number; y: number;
 };
 
-export const start = "Main Building"; // "You are here" and the GPS start point
 
 const schedule: Omit<HackEvent, "time" | "venue" | "x" | "y">[] = [
   { id: "checkin", day: 1, type: "checkin", name: "Check-in", at: "Golden Jubilee Building", description: "Grab your badge, find your table, settle in." },
