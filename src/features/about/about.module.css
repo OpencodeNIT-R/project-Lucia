@@ -847,11 +847,23 @@
 /* The gallery's coloured bridge (a trimmed, lighter copy in public/about/), in front of the monuments */
 .closingBridge {
   position: absolute;
-  right: -2%;
+  right: -6%;
   bottom: 11%;
   width: 60%;
   aspect-ratio: 2000 / 422;
   background: url("/about/bridge.webp") center bottom / contain no-repeat;
+}
+
+/* A second span of the same bridge to the left, sharing the brick tower in the middle, so the bridge crosses
+   the whole river to the far edge of the page at its normal size. */
+.closingBridge::before {
+  position: absolute;
+  top: 0;
+  right: 94.5%;
+  width: 100%;
+  height: 100%;
+  background: inherit;
+  content: "";
 }
 
 /* The far bank of the river: a strip of land at the waterline so the monuments stand on ground, not water */
