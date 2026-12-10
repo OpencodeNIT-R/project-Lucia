@@ -160,59 +160,59 @@ export function AboutWanted() {
   );
 }
 
-/** Two short honks, made with the Web Audio API (no sound file). */
+/** A deep ship's horn (one short blast, one long), made with the Web Audio API (no sound file). */
 const playHorn = () => {
   if (!("AudioContext" in window)) return;
   const audio = new AudioContext();
   const filter = audio.createBiquadFilter();
   const volume = audio.createGain();
   filter.type = "lowpass";
-  filter.frequency.value = 1400;
+  filter.frequency.value = 700;
   volume.gain.value = 0;
   volume.connect(filter).connect(audio.destination);
 
   const now = audio.currentTime;
   for (const [start, end] of [
-    [0, 0.32],
-    [0.42, 1.05],
+    [0, 0.45],
+    [0.6, 1.7],
   ] as const) {
     volume.gain.setValueAtTime(0, now + start);
-    volume.gain.linearRampToValueAtTime(0.12, now + start + 0.03);
-    volume.gain.setValueAtTime(0.12, now + end - 0.05);
+    volume.gain.linearRampToValueAtTime(0.16, now + start + 0.08);
+    volume.gain.setValueAtTime(0.16, now + end - 0.12);
     volume.gain.linearRampToValueAtTime(0, now + end);
   }
 
-  for (const frequency of [277, 349]) {
+  for (const frequency of [98, 123, 147]) {
     const tone = audio.createOscillator();
     tone.type = "sawtooth";
     tone.frequency.value = frequency;
     tone.connect(volume);
     tone.start(now);
-    tone.stop(now + 1.1);
+    tone.stop(now + 1.8);
   }
-  window.setTimeout(() => void audio.close(), 1400);
+  window.setTimeout(() => void audio.close(), 2100);
 };
 
 const HONKS_TO_STOP = 3;
 const BRAKE_MS = 450;
 
-/** Where the stopped train sits inside the closing scene, so the conductor's bubble can sit above it. */
+/** Where the stopped boat sits inside the closing scene, so the captain's bubble can sit above it. */
 type Spot = { left: number; top: number };
 
 /**
- * Train horn: click the train in the closing scene and it honks (with a little jolt).
- * Honk three times and it brakes to a stop; the conductor offers you a ticket to HACKNITR.
- * Close the bubble and the train pulls away again.
+ * Cruise boat horn: click the boat on the river in the closing scene and it sounds its horn (with a little jolt).
+ * Sound it three times and it stops; the captain offers you a boarding pass to HACKNITR.
+ * Close the bubble and the boat sails on.
  */
-export function AboutTrain() {
-  const train = useRef<HTMLDivElement>(null);
+export function AboutBoat() {
+  const boat = useRef<HTMLDivElement>(null);
   const [honks, setHonks] = useState(0);
   const [spot, setSpot] = useState<Spot | null>(null);
   const stopped = honks >= HONKS_TO_STOP;
 
-  // Brake: slow the train's own drive animation, then hold it (so it never jumps), and call the conductor.
+  // Stop: slow the boat's own sailing animation, then hold it (so it never jumps), and call the captain.
   useEffect(() => {
-    const element = train.current;
+    const element = boat.current;
     if (!stopped || !element) return;
     const drives = element.getAnimations();
     for (const drive of drives) drive.updatePlaybackRate(0.3);
@@ -243,19 +243,19 @@ export function AboutTrain() {
 
   return (
     <>
-      <div ref={train} className={styles.closingTrain}>
-        <button type="button" className={styles.trainButton} aria-label="Train: honk the horn" onClick={honk}>
-          <span key={honks} className={`${styles.trainArt} ${honks ? styles.trainJolt : ""}`} />
+      <div ref={boat} className={styles.closingBoat}>
+        <button type="button" className={styles.boatButton} aria-label="Cruise boat: sound the horn" onClick={honk}>
+          <span key={honks} className={`${styles.boatArt} ${honks ? styles.boatJolt : ""}`} />
         </button>
       </div>
       {spot && (
-        <div className={styles.conductor} style={{ left: spot.left, top: spot.top }} role="status">
-          <button type="button" className={styles.conductorClose} onClick={leave} aria-label="Close and let the train go">
+        <div className={styles.captain} style={{ left: spot.left, top: spot.top }} role="status">
+          <button type="button" className={styles.captainClose} onClick={leave} aria-label="Close and let the boat sail on">
             ×
           </button>
-          <span className={styles.conductorName}>Conductor</span>
-          Ticket to HACKNITR 8.0?
-          <Link href={routes.register.href} className={styles.conductorLink}>
+          <span className={styles.captainName}>Captain</span>
+          Boarding pass to HACKNITR 8.0?
+          <Link href={routes.register.href} className={styles.captainLink}>
             Register now <span aria-hidden="true">→</span>
           </Link>
         </div>

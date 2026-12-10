@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { routes } from "@/config/routes";
-import { AboutTrain, AboutWanted } from "./AboutEggs";
+import { AboutBoat, AboutWanted } from "./AboutEggs";
 import { AboutMotion } from "./AboutMotion";
 import { AboutGps } from "./AboutGps";
 import { AboutOverlay } from "./AboutOverlay";
@@ -47,13 +47,9 @@ export function About({ onClose }: { onClose?: () => void }) {
     <Root className={`${styles.page} ${aboutBody.variable}`}>
       <AboutParallax className={styles.hero} labelledBy="about-heading">
         <div className={styles.heroArt} aria-hidden="true">
-          <span className={styles.heroSky} />
-          <span className={styles.cloud} />
-          <span className={styles.cloud} />
+          <span className={styles.heroCity} />
           <span className={styles.bird} />
           <span className={styles.bird} />
-          <span className={styles.heroPalm} />
-          <span className={styles.heroSkyline} />
         </div>
 
         {/* The HACKNITR logo, part of the hero: it scrolls away with the page. */}
@@ -209,12 +205,13 @@ export function About({ onClose }: { onClose?: () => void }) {
       <section className={styles.closing} aria-labelledby="closing-heading">
         <div className={styles.closingArt} aria-hidden="true">
           <span className={styles.closingRiver} />
-          <span className={styles.closingBridge} />
+          {/* The monuments stand behind the bridge, so the bridge comes after them. */}
           <span className={styles.closingPalace} />
           <span className={styles.closingArch} />
+          <span className={styles.closingBridge} />
         </div>
-        <AboutTrain />
-        {/* The haze over the left of the scene sits above the train, so it drives out of the fog. */}
+        <AboutBoat />
+        {/* The haze over the left of the scene sits above the boat, so it sails out of the fog. */}
         <span className={styles.closingFog} aria-hidden="true" />
         <div className={styles.closingInner}>
           <h2 id="closing-heading" className={styles.closingTitle}>

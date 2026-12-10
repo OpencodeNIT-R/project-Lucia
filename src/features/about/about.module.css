@@ -11,6 +11,10 @@
   --about-pink: #d62991;
   --about-gold: #ffd23f;
   --about-card: linear-gradient(180deg, #fce6bb, #ebbad4);
+  /* Comic-panel look for the middle sections: cream paper, ink outline, lilac title shadow */
+  --about-paper: #fff6e8;
+  --about-lilac: #d3a6ee;
+  --about-violet: #6a2fb5;
   --about-display: var(--font-anton), Impact, sans-serif; /* same heading face as Tracks and the menu */
   --about-label: var(--font-barlow), "Arial Narrow", sans-serif;
   --about-body: var(--font-about-body), system-ui, sans-serif;
@@ -40,6 +44,12 @@
   font-weight: 800;
   letter-spacing: .04em;
   text-transform: uppercase;
+}
+
+/* On About the bar flows straight into the hero picture (the hero fades from the bar's colours), so no line under it. */
+:global(body):has(> .page) > :global(header),
+.overlayHeader {
+  border-bottom-color: transparent;
 }
 
 :global(body):has(> .page) > :global(header) :global(a[aria-current="page"]),
@@ -74,7 +84,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  background: linear-gradient(180deg, #7fe3f0 0%, #b9ecd9 28%, #ffe39a 58%, #ffc98a 82%, #f7b6c8 100%);
+  background: linear-gradient(180deg, #ffe7c4 0%, #ffd9b8 30%, #fcc6c0 55%, #f3b9d2 78%, #e0b6e6 100%);
   font-family: var(--about-body);
   font-weight: 500;
 }
@@ -86,7 +96,7 @@
   margin-inline: auto;
 }
 
-/* The closing text block spans the full width; let clicks fall through it to the train behind (only the links catch them). */
+/* The closing text block spans the full width; let clicks fall through it to the boat behind (only the links catch them). */
 .closing .closingInner {
   pointer-events: none;
 }
@@ -111,6 +121,7 @@
 }
 
 .sectionKicker {
+  color: var(--about-violet);
   font-size: clamp(1.125rem, 1.4vw, 1.375rem);
 }
 
@@ -160,52 +171,39 @@
   background: #5ed0e6;
 }
 
-.heroSky {
+/* The city street at sunset (public/about/hero-city.webp), one painted picture for the whole hero */
+.heroCity {
   position: absolute;
-  inset: -10% 0 0;
-  background: url("/intro/layers/sky.webp") center 70% / cover no-repeat;
+  inset: -6% 0 0;
+  background: url("/about/hero-city.webp") 35% 100% / cover no-repeat;
 }
 
-/* Keeps the copy readable over the art (matches the moodboard's cream wash). */
-.heroArt::after {
+/* The top bar's own yellow-to-teal gradient, carried down into the picture and faded out, so bar and hero blend. */
+.heroArt::before {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #fff6dcd9, #fff6dc99 35%, #fff6dc00 62%);
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 30%;
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--yellow) 62%, var(--white)),
+    color-mix(in srgb, var(--teal) 38%, var(--white)) 72%,
+    color-mix(in srgb, var(--sky) 25%, var(--white))
+  );
+  mask-image: linear-gradient(180deg, #000 0%, #000c 18%, #0000 100%);
+  pointer-events: none;
   content: "";
 }
 
-.heroSkyline {
+/* Keeps the copy readable over the picture: a warm cream haze on the left, where the heading and button sit,
+   that fades out before the buildings on the right; plus a light veil along the top for the HUD. */
+.heroArt::after {
   position: absolute;
-  inset: auto 0 0;
-  height: 42%;
-  background: url("/intro/layers/skyline.webp") center bottom / auto 100% repeat-x;
-}
-
-.heroPalm {
-  position: absolute;
-  bottom: -8%;
-  left: -3%;
-  width: clamp(9rem, 20vw, 20rem);
-  aspect-ratio: 793 / 1440;
-  background: url("/intro/layers/palm-left.webp") center bottom / contain no-repeat;
-}
-
-.cloud {
-  position: absolute;
-  top: 8%;
-  left: 38%;
-  width: clamp(8rem, 14vw, 13rem);
-  aspect-ratio: 1.86;
-  background: url("/intro/layers/clouds.webp") left top / 200% 200% no-repeat;
-  opacity: .85;
-}
-
-.cloud + .cloud {
-  top: 22%;
-  left: 70%;
-  width: clamp(6rem, 10vw, 9rem);
-  background-position: right bottom;
-  opacity: .7;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #fff3dcd1 0%, #fff3dca6 28%, #fff3dc4d 44%, #fff3dc00 56%),
+    linear-gradient(180deg, #fff3dc59, #fff3dc00 22%);
+  content: "";
 }
 
 .bird {
@@ -531,9 +529,35 @@
    Story
    ------------------------------------------------------------------ */
 .field {
+  position: relative;
   display: grid;
   gap: clamp(4rem, 7vw, 5.6rem);
   padding-block: clamp(3.5rem, 5vw, 5rem) clamp(3.5rem, 4vw, 3.75rem);
+}
+
+/* Soft clouds at the edges of the middle sections, cut from the scene's own cloud sheet */
+.field::before,
+.field::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 1.86;
+  background: url("/intro/layers/clouds.webp") left top / 200% 200% no-repeat;
+  opacity: .75;
+  pointer-events: none;
+}
+
+.field::before {
+  top: 4rem;
+  right: -9%;
+  width: clamp(9rem, 15vw, 15rem);
+}
+
+.field::after {
+  top: 46%;
+  left: -10%;
+  width: clamp(8rem, 13vw, 13rem);
+  background-position: right bottom;
 }
 
 .story {
@@ -547,9 +571,9 @@
   position: relative;
   aspect-ratio: 608 / 338;
   margin: 0;
-  border: 3px solid var(--white);
+  border: 3px solid var(--about-ink);
   border-radius: 1rem;
-  box-shadow: 0 14px 34px #39108026;
+  box-shadow: 6px 6px 0 var(--about-ink);
 }
 
 .storyArt .cover {
@@ -561,10 +585,14 @@
   left: 1.125rem;
   bottom: 1.125rem;
   z-index: 1;
-  width: min(28rem, 70%);
-  padding: .6rem .8rem;
-  background: linear-gradient(#ffe5baf5, #efb7d3f5);
-  font-size: .875rem;
+  width: max-content;
+  max-width: 70%;
+  padding: .45rem .75rem;
+  border: 2px solid var(--about-ink);
+  border-radius: .5rem;
+  background: var(--about-paper);
+  box-shadow: 2px 2px 0 var(--about-ink);
+  font-size: .8rem;
 }
 
 /* GTA-style minimap, drawn in CSS */
@@ -661,6 +689,7 @@
 .sectionTitle {
   margin-bottom: .5rem;
   font-size: clamp(2rem, 2.65vw, 2.625rem);
+  text-shadow: 3px 3px 0 var(--about-lilac);
 }
 
 /* ------------------------------------------------------------------
@@ -696,10 +725,11 @@
   display: grid;
   align-content: start;
   gap: .75rem;
-  border: 3px solid var(--white);
-  border-radius: 1rem;
+  border: 3px solid var(--about-ink);
+  border-radius: .9rem;
   padding: 1.75rem;
-  background: var(--about-card);
+  background: var(--about-paper);
+  box-shadow: 6px 6px 0 var(--about-ink);
 }
 
 .valueCard h3 {
@@ -715,8 +745,10 @@
 }
 
 .valueNumber {
+  color: var(--about-deep);
   font-family: var(--about-display);
   font-size: 2.75rem;
+  text-shadow: 2px 2px 0 var(--about-lilac);
   font-weight: 400;
   line-height: 1;
 }
@@ -728,15 +760,16 @@
   display: grid;
   grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
   overflow: hidden;
-  border: 3px solid var(--about-deep);
+  border: 3px solid var(--about-ink);
   border-radius: 1.125rem;
-  background: var(--about-card);
-  box-shadow: 0 14px 34px #39108026;
+  background: var(--about-paper);
+  box-shadow: 6px 6px 0 var(--about-ink);
 }
 
 .venueArt {
   position: relative;
   min-height: 16.5rem;
+  border-right: 3px solid var(--about-ink);
 }
 
 .venueArt::after {
@@ -749,10 +782,15 @@
 
 .venueTag {
   position: absolute;
-  left: 1.3rem;
-  bottom: 1.4rem;
+  left: 1rem;
+  bottom: 1rem;
   z-index: 1;
-  font-size: 1.375rem;
+  padding: .45rem .75rem;
+  border: 2px solid var(--about-ink);
+  border-radius: .5rem;
+  background: var(--about-paper);
+  box-shadow: 2px 2px 0 var(--about-ink);
+  font-size: .95rem;
 }
 
 .venueCopy {
@@ -764,9 +802,11 @@
 
 .venueTitle {
   font-size: clamp(2rem, 2.7vw, 2.6875rem);
+  text-shadow: 3px 3px 0 var(--about-lilac);
 }
 
 .note {
+  color: var(--about-violet);
   font-size: 1.0625rem;
 }
 
@@ -804,20 +844,21 @@
   background: url("/intro/layers/river.webp") center top / cover no-repeat;
 }
 
+/* The gallery's coloured bridge (a trimmed, lighter copy in public/about/), in front of the monuments */
 .closingBridge {
   position: absolute;
-  right: 0;
-  bottom: 14%;
+  right: -2%;
+  bottom: 11%;
   width: 60%;
-  aspect-ratio: 2560 / 848;
-  background: url("/intro/layers/bridge.webp") center bottom / contain no-repeat;
+  aspect-ratio: 2000 / 422;
+  background: url("/about/bridge.webp") center bottom / contain no-repeat;
 }
 
 .closingPalace {
   position: absolute;
-  right: 6%;
-  bottom: 18%;
-  width: 24%;
+  right: 3%;
+  bottom: 13%;
+  width: 34%;
   aspect-ratio: 2062 / 1440;
   background: url("/intro/layers/palace.webp") center bottom / contain no-repeat;
 }
@@ -825,23 +866,23 @@
 .closingArch {
   position: absolute;
   right: 29%;
-  bottom: 18%;
-  width: 14%;
+  bottom: 13%;
+  width: 17%;
   aspect-ratio: 1321 / 1440;
   background: url("/intro/layers/arch.webp") center bottom / contain no-repeat;
 }
 
-/* The train drives across (this box moves); the button inside is the clickable art. */
-.closingTrain {
+/* The cruise boat sails across the river (this box moves); the button inside is the clickable art and bobs on the water. */
+.closingBoat {
   position: absolute;
   right: 4%;
-  bottom: 13%;
+  bottom: 3%;
   z-index: -1;
-  width: 24%;
-  aspect-ratio: 1640 / 282;
+  width: 22%;
+  aspect-ratio: 640 / 220;
 }
 
-.trainButton {
+.boatButton {
   position: absolute;
   inset: 0;
   border: 0;
@@ -850,10 +891,10 @@
   cursor: pointer;
 }
 
-.trainArt {
+.boatArt {
   position: absolute;
   inset: 0;
-  background: url("/intro/layers/train.webp") center / contain no-repeat;
+  background: url("/about/cruise-boat.svg") center / contain no-repeat;
 }
 
 .closingTitle {
@@ -932,7 +973,7 @@
   }
 
   .closingBridge,
-  .closingTrain {
+  .closingBoat {
     width: 100%;
     right: -20%;
   }
@@ -991,9 +1032,9 @@
     display: none;
   }
 
-  .closingTrain {
-    bottom: 9%;
-    width: 70%;
+  .closingBoat {
+    bottom: 2%;
+    width: 60%;
     right: -10%;
   }
 
@@ -1031,26 +1072,12 @@
   .heroCopy > :nth-child(4) { animation-delay: .24s; }
   .intel { animation-delay: .3s; }
 
-  .cloud {
-    animation: about-drift 42s linear infinite alternate;
-  }
-
-  .cloud + .cloud {
-    animation-duration: 30s;
-    animation-direction: alternate-reverse;
-  }
-
   .bird {
     animation: about-fly 14s linear infinite;
   }
 
   .bird + .bird {
     animation-delay: -5s;
-  }
-
-  .heroPalm {
-    transform-origin: 50% 100%;
-    animation: about-sway 7s ease-in-out infinite;
   }
 
   /* GPS: the radar sweeps, and the destination star pings when the blip arrives. */
@@ -1082,9 +1109,10 @@
     transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
   }
 
+  /* Lift like a sticker peeling up: the card moves up-left and its solid shadow grows. */
   .valueCard:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px #3910802e;
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 var(--about-ink);
   }
 
   .missionButton:hover,
@@ -1110,26 +1138,18 @@
     animation: about-float 6s ease-in-out infinite;
   }
 
-  .closingTrain {
-    animation: about-train 16s linear infinite;
+  .closingBoat {
+    animation: about-sail 18.2s linear infinite;
+  }
+
+  .boatButton {
+    animation: about-bob 3.2s ease-in-out infinite;
   }
 
   /* 1. Hero depth parallax: each layer moves at its own speed as the hero scrolls away
      (--hero-scroll goes 0 to 1, set by AboutParallax). */
-  .heroSky {
-    transform: translateY(calc(var(--hero-scroll, 0) * 22%));
-  }
-
-  .cloud {
-    transform: translateY(calc(var(--hero-scroll, 0) * 9rem));
-  }
-
-  .heroSkyline {
-    transform: translateY(calc(var(--hero-scroll, 0) * 12%));
-  }
-
-  .heroPalm {
-    transform: translateY(calc(var(--hero-scroll, 0) * -18%));
+  .heroCity {
+    transform: translateY(calc(var(--hero-scroll, 0) * 14%));
   }
 
   .heroInner,
@@ -1206,19 +1226,9 @@
   to { opacity: 1; scale: 1; }
 }
 
-@keyframes about-drift {
-  from { translate: -4vw 0; }
-  to { translate: 4vw 0; }
-}
-
 @keyframes about-fly {
   from { translate: -40vw 2rem; }
   to { translate: 80vw -2rem; }
-}
-
-@keyframes about-sway {
-  0%, 100% { rotate: -1deg; }
-  50% { rotate: 1.5deg; }
 }
 
 @keyframes about-float {
@@ -1231,9 +1241,20 @@
   50% { scale: 1.25; }
 }
 
-@keyframes about-train {
-  from { translate: 70vw 0; }
-  to { translate: -120vw 0; }
+/* Sails across at the original pace (about 7vw a second) while it is on screen, from entering on the right
+   (26vw) to leaving on the left (-96vw), about 16.7s; the off-screen stretches at both ends take only 1.5s,
+   so it comes round again quickly. */
+@keyframes about-sail {
+  0% { translate: 70vw 0; }
+  5.5% { translate: 26vw 0; }
+  97.3% { translate: -96vw 0; }
+  100% { translate: -120vw 0; }
+}
+
+/* Rocks gently on the waves. */
+@keyframes about-bob {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -4%; rotate: -1.2deg; }
 }
 
 /* ------------------------------------------------------------------
@@ -1252,7 +1273,7 @@
 
 .wanted:focus-visible,
 .gpsTag:focus-visible,
-.trainButton:focus-visible {
+.boatButton:focus-visible {
   outline: 3px dashed var(--about-pink);
   outline-offset: 4px;
 }
@@ -1417,12 +1438,12 @@
   color: var(--about-pink);
 }
 
-/* Train horn: each honk jolts the train. */
-.trainJolt {
+/* Boat horn: each blast jolts the boat. */
+.boatJolt {
   animation: about-jolt .35s ease-out;
 }
-/* Three honks: the train stops and the conductor leans out with a ticket offer (above the train, out of the fog). */
-.conductor {
+/* Three blasts: the boat stops and the captain leans out with a boarding-pass offer (above the boat, out of the fog). */
+.captain {
   position: absolute;
   z-index: 2;
   display: grid;
@@ -1446,7 +1467,7 @@
   transform-origin: 0 100%;
 }
 
-.conductorName {
+.captainName {
   color: var(--about-pink);
   font-family: var(--about-label);
   font-size: .72rem;
@@ -1454,8 +1475,8 @@
   letter-spacing: .18em;
 }
 
-/* Small round × in the corner: closes the bubble and the train leaves. */
-.conductorClose {
+/* Small round × in the corner: closes the bubble and the boat sails on. */
+.captainClose {
   position: absolute;
   top: .45rem;
   right: .45rem;
@@ -1472,13 +1493,13 @@
   cursor: pointer;
 }
 
-.conductorClose:hover,
-.conductorClose:focus-visible {
+.captainClose:hover,
+.captainClose:focus-visible {
   background: var(--about-ink);
   color: var(--white);
 }
 
-.conductorLink {
+.captainLink {
   margin-top: .2rem;
   padding: .35rem .9rem .3rem;
   background: var(--about-pink);
@@ -1489,8 +1510,8 @@
   text-decoration: none;
 }
 
-.conductorLink:hover,
-.conductorLink:focus-visible {
+.captainLink:hover,
+.captainLink:focus-visible {
   background: var(--about-ink);
 }
 
