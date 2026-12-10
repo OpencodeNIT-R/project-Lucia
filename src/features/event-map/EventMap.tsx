@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { events, places, type EventType, type HackEvent } from "@/content/events";
+import { events, places, types, type EventType, type HackEvent } from "@/content/events";
 import { H, W, layers } from "@/content/nitrkl-map";
 import "./event-map.css";
 
@@ -48,6 +48,7 @@ export function EventMap({ onClose }: { onClose: () => void }) {
   const [cam, setCamState] = useState<View | null>(null);
   const [day, setDay] = useState(1), [sel, setSel] = useState(events[0].id);
   const shown = day ? events.filter((e) => e.day === day) : events;
+  const current = shown.find((e) => e.id === sel) ?? shown[0] ?? events[0];
   const setCam = (c: Cam) => { camRef.current = c; setCamState({ ...c, near: c.z > limits().min * 2.3 }); };
 
   const limits = () => {
@@ -143,11 +144,27 @@ export function EventMap({ onClose }: { onClose: () => void }) {
       <header className="emap-head">
         <p className="emap-title">HACKNITR <b>8.0</b></p>
         <p className="emap-status"><b>OpenCode presents</b><span>{day ? `Day ${day}` : "Both days"} · Dates TBA</span><span>NIT Rourkela</span></p>
+        <button className="emap-back" onClick={onClose} aria-label="Back to main menu">← Back</button>
         <nav className="emap-tabs" aria-label="Schedule day">
           <span className="emap-tab is-map" aria-hidden="true">Map</span>
           {tabs.map(([t, d]) => <button key={t} className="emap-tab" aria-pressed={day === d} onClick={() => chooseDay(d)}>{t}</button>)}
         </nav>
       </header>
+
+      <article className="emap-info" aria-live="polite">
+        <header className="emap-info-head" key={sel}><Icon type={current.type} /><h2>{current.name}</h2></header>
+        <dl>
+          <div><dt>Type</dt><dd>{types[current.type]}</dd></div>
+          <div><dt>Day</dt><dd>{current.day}</dd></div>
+          <div><dt>Time</dt><dd>{current.time}</dd></div>
+          <div><dt>Venue</dt><dd>{current.venue}</dd></div>
+        </dl>
+        <p>{current.description}</p>
+        <div className="emap-info-actions">
+          <button aria-label="Previous event" onClick={() => step(-1)}>‹</button>
+          <button aria-label="Next event" onClick={() => step(1)}>›</button>
+        </div>
+      </article>
 
       <div className="emap-zoom">
         <button aria-label="Zoom in" onClick={() => zoomCentre(1.4)}>+</button>
