@@ -6,7 +6,7 @@
 .coco-tree.hover .coco-sway{animation-play-state:running}
 @keyframes coco-sway{0%,100%{transform:rotate(0)}30%{transform:rotate(.55deg)}70%{transform:rotate(-.4deg)}}
 .coco-hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.opening:not(.done) .coco-hit,.opening:not(.done) .letter-pickup{pointer-events:none} /* the menu sits under the intro until it lands: no invisible hot spot */
+.opening:not(.done) :is(.coco-hit,.coco-letter){pointer-events:none} /* the menu sits under the intro until it lands: no invisible hot spot */
 
 /* The falling coconut is an oval window onto the palm image, lined up over the painted one. The scar under it is the shadowed gap it leaves. */
 .coco-nut{position:absolute;will-change:transform}
@@ -38,9 +38,10 @@
 .coco-burst{position:absolute;left:50%;top:40%;width:120%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;opacity:0;animation:coco-burst .5s ease-out}
 @keyframes coco-burst{from{scale:.4;opacity:1}to{scale:1.3;opacity:0}}
 
-/* The letter that floats up out of it is the shared FloatingLetter (components/ui). */
+/* The letter (the shared LetterButton, src/components/ui/letter) floats over the cracked coconut. */
+.coco-letter{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}
 
-/* The puzzle: the menu's info scene (eyebrow, Anton title, ink card with the pink offset shadow), plus an answer field. */
+/* The puzzle (opened by the shared LetterReveal): the menu's info scene (eyebrow, Anton title, ink card with the pink offset shadow), plus an answer field. */
 .coco-question{font-size:20px;line-height:1.4;margin:0 0 14px}
 .coco-clue{display:inline-block;margin:0 0 20px;padding:8px 14px;border-left:3px solid var(--pink);background:rgb(255 255 255/.05);color:var(--yellow);font:700 22px var(--font-barlow);letter-spacing:.1em}
 .coco-form label{display:block;margin-bottom:8px}
@@ -55,16 +56,5 @@
 @keyframes coco-nope{20%{transform:translateX(-8px) rotate(-.6deg)}45%{transform:translateX(7px) rotate(.5deg)}70%{transform:translateX(-4px)}}
 @media(max-width:700px){.coco-question{font-size:17px}.coco-clue{font-size:18px}}
 
-/* Opening the letter: the envelope itself is the shared useLetterOpening (components/ui). */
-/* The page is stacked over the envelope, so the card grows out of it on top while the envelope drops away behind. */
-.coco-scene{position:relative;z-index:3}
-/* The page behind it stays hidden until the note becomes the card; then the heading rises in and the card's contents fade up. */
-.coco-scene:is([data-stage=fly],[data-stage=open])>*{opacity:0}
-.coco-scene[data-stage=read]>:not(article){animation:coco-rise .55s cubic-bezier(.2,.9,.3,1) both}
-.coco-scene[data-stage=read]>.eyebrow{animation-delay:.08s}
-.coco-scene[data-stage=read]>h2{animation-delay:.16s}
-@keyframes coco-rise{from{opacity:0;transform:translateY(18px)}}
-.coco-scene[data-stage=read] .info-card>*{animation:coco-fade-up .35s ease-out .4s both}
-@keyframes coco-fade-up{from{opacity:0;transform:translateY(8px)}}
 .coco-solved{animation:coco-stamp .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes coco-stamp{from{opacity:0;transform:scale(.85) rotate(-2deg)}}

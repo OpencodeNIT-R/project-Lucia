@@ -12,7 +12,7 @@
   --ink: #1e0f3d;
   font-family: var(--font-barlow), Impact, sans-serif;
   color: var(--white);
-  background: var(--ink);
+  background: #000;
   font-synthesis: none;
 }
 

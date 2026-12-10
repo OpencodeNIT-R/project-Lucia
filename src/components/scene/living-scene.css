@@ -1,6 +1,5 @@
 /* .living-art is the 16:9 canvas scaled like background-size:cover; layers are placed in % of it (src/content/scene-layout.ts). */
 .living{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none}
-.living-defs{position:absolute}
 .living-art{position:absolute;z-index:0;background:#ffb37a;left:50%;top:50%;width:max(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;transform:translate(-50%,-50%)}
 .living img{display:block;user-select:none}
 .living-layer{position:absolute;max-width:none;object-fit:cover}
@@ -14,27 +13,22 @@
   0%{transform:translateX(var(--from));animation-timing-function:cubic-bezier(.3,0,.7,1)}
   68%,100%{transform:translateX(var(--to))}
 }
-/* Motion blur: blurred copies trail behind and fade in with the train's speed (slow out of the temple, fastest mid-run, slowing into the palm). */
-.living-smear{position:absolute;left:0;top:0;filter:url(#living-mblur);opacity:0;transform:translateX(-4%);animation:living-smear 24s infinite}
-.living-smear--far{transform:translateX(-9%);animation-name:living-smear-far}
-@keyframes living-smear{0%,6%{opacity:0}24%,44%{opacity:.55}62%,100%{opacity:0}}
-@keyframes living-smear-far{0%,10%{opacity:0}26%,40%{opacity:.3}58%,100%{opacity:0}}
 
 /* Birds: fly right to left, against the train. Each drifts at its own speed (wrapper spans the art width, so 100% = one art width),
    rises and dips gently, and flaps a few times then glides. Sprites face right, so they are mirrored. Negative delays spread them out from the first frame. */
 .living-bird{position:absolute;left:0;width:100%;height:0;transform:translateX(var(--start));animation:living-drift var(--dur) linear var(--delay) infinite;will-change:transform}
 @keyframes living-drift{from{transform:translateX(110%)}to{transform:translateX(-10%)}}
-.living-bob{display:block;animation:living-bob var(--bob) ease-in-out var(--delay) infinite alternate}
+.living-bob{display:block;will-change:transform;animation:living-bob var(--bob) ease-in-out var(--delay) infinite alternate}
 @keyframes living-bob{from{transform:translateY(-35%) rotate(3deg)}to{transform:translateY(35%) rotate(-4deg)}}
-.living-bob img{transform:scaleX(-1);transform-origin:50% 55%;animation:living-flap var(--flap) ease-in-out var(--delay) infinite}
+.living-bob img{will-change:transform;transform:scaleX(-1);transform-origin:50% 55%;animation:living-flap var(--flap) ease-in-out var(--delay) infinite}
 @keyframes living-flap{0%,36%,100%{transform:scale(-1,1)}6%,18%,30%{transform:scale(-1,.45)}12%,24%{transform:scale(-1,1.05)}}
 
-/* Post-processing: warm sun glow that breathes, a purple vignette, and moving film grain. Overlays only (no full-frame filters) to keep it cheap. */
+/* Post-processing: warm sun glow that breathes, a dark vignette, and moving film grain. Overlays that only fade or move (no filters, no blend modes), so they stay on the GPU. */
 .living::before,.living::after,.living-grain{content:'';position:absolute;inset:0;pointer-events:none}
-.living::before{z-index:1;background:radial-gradient(ellipse 55% 45% at 58% 62%,rgb(255 214 130/.32),transparent 70%);mix-blend-mode:screen;animation:living-glow 7s ease-in-out infinite alternate}
+.living::before{z-index:1;background:radial-gradient(ellipse 55% 45% at 58% 62%,rgb(255 220 150/.22),transparent 70%);will-change:opacity;animation:living-glow 7s ease-in-out infinite alternate}
 @keyframes living-glow{from{opacity:.55}to{opacity:1}}
-.living::after{z-index:2;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgb(30 15 61/.42) 100%)}
-.living-grain{z-index:3;inset:-50%;opacity:.1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");animation:living-grain .9s steps(6) infinite}
+.living::after{z-index:2;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgb(0 0 0/.42) 100%)}
+.living-grain{z-index:3;inset:-8%;opacity:.1;will-change:transform;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");animation:living-grain .9s steps(6) infinite}
 @keyframes living-grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 
-@media(prefers-reduced-motion:reduce){.living *,.living::before{animation:none!important}.living-smear{display:none}}
+@media(prefers-reduced-motion:reduce){.living *,.living::before{animation:none!important}}

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import art from "@/content/scene-art.json";
 import { backdrop, type Layer } from "@/content/scene-layout";
-import { FloatingLetter } from "@/components/ui/FloatingLetter";
+import { INK } from "@/components/ui/letter/Envelope";
+import { LetterButton } from "@/components/ui/letter/LetterButton";
 import "./coconut.css";
 
 // Easter egg on the menu's palm (scene-layout backdrop "palm-right"). Hover: the tree sways a little. Tap: it shakes, harder each time.
@@ -157,15 +158,16 @@ export function CoconutPalm({ img, box, onOpen }: { img: ReactElement<{ src: str
           <Half side="left" /><Half side="right" />
         </div>
       )}
+      {/* The shared pop-up letter (src/components/ui/letter), springing up out of the halves. */}
       {phase === "open" && (
-        <FloatingLetter style={{ left: pctX(STOP + R), top: pctY(FLOOR - 2 * R - 95), width: pctX(100) }} onOpen={send} />
+        <LetterButton className="coco-letter" onOpen={send}
+          style={{ left: pctX(STOP + R), top: pctY(FLOOR - 2 * R - 95), width: pctX(100), "--letter-from-x": "-34%", "--letter-from-y": "215%", "--letter-from-rotate": "-30deg" } as CSSProperties} />
       )}
     </div>
   );
 }
 
 // Drawn to match the painted coconuts: mauve-brown shell, deep purple ink line, a few hatch strokes.
-const INK = "#1f0743";
 function Shell({ id }: { id: string }) {
   return (
     <radialGradient id={id} cx="36%" cy="30%" r="80%">
