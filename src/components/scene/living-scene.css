@@ -5,6 +5,7 @@
 .living img{display:block;user-select:none}
 .living-layer{position:absolute;max-width:none;object-fit:cover}
 .living-train img,.living-bob img{width:100%;height:auto}
+.living-fill{position:absolute;inset:0;width:100%;height:100%}
 
 /* Metro: rides left to right along the track, out from behind the temple (its window, train.window, starts behind it), then a pause. */
 .living-track{position:absolute;overflow:hidden}

@@ -28,6 +28,7 @@ src/
     intro/             Scroll-driven HACKNITR wordmark reveal
     main-menu/         Main menu, gallery, info scenes, loading screen
     event-map/         Campus event map with GPS routing
+    coconut/           Hidden easter egg on the menu palm: falling coconut, letter and puzzle
   config/              Shared application configuration
   content/             Static copy and content data (menu, tips, events, generated campus map)
   hooks/               Reusable client-side hooks
@@ -51,6 +52,8 @@ Empty folders contain `.gitkeep` files so the structure survives a clone. Remove
 - Add behavior-focused tests with new features and wire their runner into `npm run check` when introduced.
 
 - The event schedule in `src/content/events.ts` is a placeholder. The intro scene and menu backdrop are stacked from the Gemini layers in `assets/layers/`: positions are in `src/content/scene-layout.ts` (edit and save, the page updates). After adding or replacing a raw layer, run `npm run art -- --recut` to cut it out into `public/intro/layers/`. Regenerate the campus map with `node assets/map/build-map.mjs`; image prompts for missing art are in `IMAGE-PROMPTS.md`.
+
+- The main menu hides an easter egg: tap the palm tree three times and a coconut falls, cracks open by the auto, and its letter opens a short puzzle. Its questions are in `src/content/coconut-puzzles.ts`; anyone can add, edit or remove them there (instructions and a template are at the top of the file), and `npm run check` catches a question without answers.
 
 No backend services or authentication are included.
 

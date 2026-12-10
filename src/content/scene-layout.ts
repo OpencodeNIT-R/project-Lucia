@@ -58,7 +58,8 @@ export const backdrop: { items: Item[]; birds: Bird[] } = {
     { name: "promenade", w: W * 0.62, left: -40, bottom: H + 40 },
     { name: "promenade", w: W * 0.62, left: W * 0.42, bottom: H + 40 },
     { name: "bush-cluster", w: 560, left: 2100, bottom: H + 20, flip: true },
-    { name: "palm-right", h: 1250, left: 2200, bottom: H + 40 },
+    // A coconut of this palm falls and rolls to the auto's back (src/features/coconut): keep the auto left of the trunk.
+    { name: "palm-right", h: 1250, left: 2040, bottom: H + 40 },
     { name: "rickshaw", h: 300, left: 1180, bottom: H - 10 },
   ],
   birds: [[1, 300, 52, 54, 0.45], [4, 340, 46, 60, 0.52], [3, 270, 56, 50, 0.58], [5, 380, 44, 64, 0.9]],

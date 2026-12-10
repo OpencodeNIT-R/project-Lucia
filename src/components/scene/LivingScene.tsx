@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- decorative CSS-animated layers; next/image's wrapper and lazy loading would fight the layout and animation */
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import art from "@/content/scene-art.json";
 import * as layout from "@/content/scene-layout";
 import "./living-scene.css";
@@ -14,8 +14,11 @@ const k = train.width / art.train[0];
 const trackTop = train.track.bottom - art.track[1] * k;
 const trainH = art.train[1] * k, win = train.window, winW = win.right - win.left, railY = trackTop + 4;
 
+// A slot wraps one named layer: it gets the layer's image (sized to fill its box) and the box itself, and renders both (see CoconutPalm).
+export type LayerSlot = (img: ReactElement<{ src: string }>, box: CSSProperties) => ReactNode;
+
 // The scene stacked from the layers in src/content/scene-layout.ts, plus the moving train and birds, all in % of the 2560x1440 art box.
-export function LivingScene({ variant }: { variant: "scene" | "backdrop" }) {
+export function LivingScene({ variant, slots }: { variant: "scene" | "backdrop"; slots?: Record<string, LayerSlot> }) {
   const { items, birds } = layout[variant];
   return (
     <div className="living" aria-hidden="true">
@@ -56,6 +59,13 @@ export function LivingScene({ variant }: { variant: "scene" | "backdrop" }) {
           const size = art[item.name as keyof typeof art];
           if (!size) throw new Error(`scene-layout: no image public/intro/layers/${item.name}.webp`);
           const [nw, nh] = size;
+          const slot = slots?.[item.name];
+          if (slot) {
+            // the box needs both sides, so the missing one follows the image's aspect ratio
+            const w = item.w ?? (item.h! * nw) / nh, h = item.h ?? (item.w! * nh) / nw;
+            const img = <img className="living-fill" src={`${dir}${item.name}.webp`} alt="" width={nw} height={nh} style={{ transform: item.flip ? "scaleX(-1)" : undefined }} />;
+            return <Fragment key={i}>{slot(img, { left: pct(item.left, W), bottom: pct(H - item.bottom, H), width: pct(w, W), height: pct(h, H), opacity: item.opacity })}</Fragment>;
+          }
           return (
             <img key={i} className="living-layer" src={`${dir}${item.name}.webp`} alt="" width={nw} height={nh}
               style={{
