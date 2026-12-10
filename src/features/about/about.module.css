@@ -854,10 +854,38 @@
   background: url("/about/bridge.webp") center bottom / contain no-repeat;
 }
 
+/* The far bank of the river: a strip of land at the waterline so the monuments stand on ground, not water */
+.closingBank {
+  position: absolute;
+  right: 0;
+  bottom: var(--bank-bottom, 20%);
+  width: 58%;
+  height: 7%;
+  border-top: 2px solid #3910804d;
+  border-radius: 40% 0 0 0 / 100% 0 0 0;
+  background: linear-gradient(180deg, #9fbf7a, #6f9a63 60%, #4f7c5f);
+}
+
+/* Flower bushes at the monuments' feet */
+.closingBush {
+  position: absolute;
+  right: 4%;
+  bottom: calc(var(--bank-bottom, 20%) - 1%);
+  width: 16%;
+  aspect-ratio: 2560 / 1147;
+  background: url("/intro/layers/bush-cluster.webp") center bottom / contain no-repeat;
+}
+
+.closingBush + .closingBush {
+  right: 33%;
+  width: 12%;
+  transform: scaleX(-1);
+}
+
 .closingPalace {
   position: absolute;
   right: 3%;
-  bottom: 13%;
+  bottom: calc(var(--bank-bottom, 20%) + 2%);
   width: 34%;
   aspect-ratio: 2062 / 1440;
   background: url("/intro/layers/palace.webp") center bottom / contain no-repeat;
@@ -866,7 +894,7 @@
 .closingArch {
   position: absolute;
   right: 29%;
-  bottom: 13%;
+  bottom: calc(var(--bank-bottom, 20%) + 2%);
   width: 17%;
   aspect-ratio: 1321 / 1440;
   background: url("/intro/layers/arch.webp") center bottom / contain no-repeat;

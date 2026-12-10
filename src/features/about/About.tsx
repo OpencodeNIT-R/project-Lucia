@@ -205,9 +205,12 @@ export function About({ onClose }: { onClose?: () => void }) {
       <section className={styles.closing} aria-labelledby="closing-heading">
         <div className={styles.closingArt} aria-hidden="true">
           <span className={styles.closingRiver} />
-          {/* The monuments stand behind the bridge, so the bridge comes after them. */}
+          {/* The far riverbank the monuments stand on, then the monuments, bushes at their feet, and the bridge in front. */}
+          <span className={styles.closingBank} />
           <span className={styles.closingPalace} />
           <span className={styles.closingArch} />
+          <span className={styles.closingBush} />
+          <span className={styles.closingBush} />
           <span className={styles.closingBridge} />
         </div>
         <AboutBoat />
