@@ -2,8 +2,9 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { routes } from "@/config/routes";
-import { AboutCoconut } from "./AboutCoconut";
+import { AboutTrain, AboutWanted } from "./AboutEggs";
 import { AboutMotion } from "./AboutMotion";
+import { AboutGps } from "./AboutGps";
 import { AboutOverlay } from "./AboutOverlay";
 import { AboutParallax } from "./AboutParallax";
 import { aboutBody } from "./fonts";
@@ -17,12 +18,8 @@ const eventIntel = [
   { label: "Team size", value: "4 members", pending: false },
 ] as const;
 
-/* The radio bar under the hero, like the station banner in GTA. Each track shows for 4s, then the next tunes in. */
-const radio = {
-  station: "HACKNITR FM",
-  frequency: "88.0",
-  tracks: ["Build · Hack · Level Up", "The City Is Your Playground", "Welcome to the New World"],
-} as const;
+/* The GPS strip under the hero, like the in-game route to a mission marker. */
+const gps = { destination: "HACKNITR 8.0", place: "NIT Rourkela" } as const;
 
 const values = [
   {
@@ -59,9 +56,15 @@ export function About({ onClose }: { onClose?: () => void }) {
           <span className={styles.heroSkyline} />
         </div>
 
-        <div className={styles.hud} aria-hidden="true">
-          <p className={styles.wanted}>★★★★☆</p>
-          <p className={styles.money}>₹ 08,00,000</p>
+        {/* The HACKNITR logo, part of the hero: it scrolls away with the page. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small logo in the hero; next/image would wrap it */}
+        <img className={styles.heroLogo} src="/intro/brand-hacknitr.svg" width={694} height={175} alt="HACKNITR" />
+
+        <div className={styles.hud}>
+          <AboutWanted />
+          <p className={styles.money} aria-hidden="true">
+            ₹ 08,00,000
+          </p>
         </div>
 
         <div className={styles.heroInner}>
@@ -104,31 +107,7 @@ export function About({ onClose }: { onClose?: () => void }) {
         </div>
       </AboutParallax>
 
-      <div className={styles.radioBar}>
-        <div className={styles.radioInner}>
-          <span className={styles.equalizer} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <p className={styles.radioStation}>
-            <span className={styles.radioLabel}>Now playing</span>
-            {radio.station}
-          </p>
-          <p className={styles.radioTracks} aria-label={`Now playing: ${radio.tracks.join(", ")}`}>
-            {radio.tracks.map((track, index) => (
-              <span key={track} style={{ "--track": index } as CSSProperties} aria-hidden="true">
-                {track}
-              </span>
-            ))}
-          </p>
-          <p className={styles.radioDial} aria-hidden="true">
-            <span>◀</span> {radio.frequency} FM <span>▶</span>
-          </p>
-        </div>
-      </div>
+      <AboutGps destination={gps.destination} place={gps.place} />
 
       <AboutMotion className={styles.field}>
         <section className={styles.story} aria-labelledby="story-heading" data-about-motion>
@@ -233,8 +212,10 @@ export function About({ onClose }: { onClose?: () => void }) {
           <span className={styles.closingBridge} />
           <span className={styles.closingPalace} />
           <span className={styles.closingArch} />
-          <span className={styles.closingTrain} />
         </div>
+        <AboutTrain />
+        {/* The haze over the left of the scene sits above the train, so it drives out of the fog. */}
+        <span className={styles.closingFog} aria-hidden="true" />
         <div className={styles.closingInner}>
           <h2 id="closing-heading" className={styles.closingTitle}>
             Your next big idea
@@ -251,7 +232,6 @@ export function About({ onClose }: { onClose?: () => void }) {
             </Link>
           </div>
         </div>
-        <AboutCoconut />
       </section>
     </Root>
   );

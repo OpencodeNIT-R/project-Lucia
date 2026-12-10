@@ -1,0 +1,265 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { createPortal } from "react-dom";
+import { routes } from "@/config/routes";
+import styles from "./about.module.css";
+
+/* Easter eggs on the About page. The GPS wrong turn lives in AboutGps.tsx. */
+
+const MAX_STARS = 5;
+const START_STARS = 0;
+
+/** A flag that turns on when triggered and switches itself off after `ms`. `run` counts the triggers. */
+function useTimedFlag(ms: number) {
+  const [run, setRun] = useState(0);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (!run) return;
+    const timer = window.setTimeout(() => setShown(false), ms);
+    return () => window.clearTimeout(timer);
+  }, [run, ms]);
+
+  const trigger = useCallback(() => {
+    setShown(true);
+    setRun((count) => count + 1);
+  }, []);
+
+  return { shown, run, trigger };
+}
+
+const SIREN_SECONDS = 3;
+const SIREN_SWEEP = 0.32; // one rise-and-fall of the yelp
+
+/** A police "yelp" siren (pitch sweeping up and down fast), made with the Web Audio API (no sound file). */
+const playSiren = () => {
+  if (!("AudioContext" in window)) return;
+  const audio = new AudioContext();
+  const filter = audio.createBiquadFilter();
+  const volume = audio.createGain();
+  filter.type = "lowpass";
+  filter.frequency.value = 2600;
+  volume.connect(filter).connect(audio.destination);
+
+  const now = audio.currentTime;
+  const end = now + SIREN_SECONDS;
+  volume.gain.setValueAtTime(0, now);
+  volume.gain.linearRampToValueAtTime(0.09, now + 0.08);
+  volume.gain.setValueAtTime(0.09, end - 0.3);
+  volume.gain.linearRampToValueAtTime(0, end);
+
+  for (const [type, level] of [
+    ["triangle", 1],
+    ["square", 0.18],
+  ] as const) {
+    const tone = audio.createOscillator();
+    const mix = audio.createGain();
+    tone.type = type;
+    mix.gain.value = level;
+    tone.frequency.setValueAtTime(700, now);
+    for (let at = now; at < end; at += SIREN_SWEEP) {
+      tone.frequency.linearRampToValueAtTime(1500, at + SIREN_SWEEP / 2);
+      tone.frequency.linearRampToValueAtTime(700, at + SIREN_SWEEP);
+    }
+    tone.connect(mix).connect(volume);
+    tone.start(now);
+    tone.stop(end);
+  }
+  window.setTimeout(() => void audio.close(), SIREN_SECONDS * 1000 + 300);
+};
+
+/* EDIT ME: the wanted poster that opens at five stars. */
+const poster = {
+  wanted: ["Builders", "Designers", "Dreamers"],
+  crime: "For crimes against boring ideas",
+  reward: "₹ 8,00,000",
+  lastSeen: "Heading to NIT Rourkela for HACKNITR 8.0",
+};
+
+/**
+ * Wanted stars: each click adds one. At five stars a siren wails, the stars blink, police lights flash round the screen,
+ * and a WANTED poster invites you to the hackathon. Closing the poster loses the cops: the stars drop to zero.
+ */
+export function AboutWanted() {
+  const [stars, setStars] = useState(START_STARS);
+  const [bumps, setBumps] = useState(0);
+  const [posterOpen, setPosterOpen] = useState(false);
+  const { shown: flashing, run, trigger } = useTimedFlag(3200);
+  const close = useRef<HTMLButtonElement>(null);
+
+  const tap = () => {
+    const next = Math.min(stars + 1, MAX_STARS);
+    setStars(next);
+    setBumps((count) => count + 1);
+    if (next < MAX_STARS) return;
+    playSiren();
+    trigger();
+    setPosterOpen(true);
+  };
+
+  const losePolice = useCallback(() => {
+    setPosterOpen(false);
+    setStars(0);
+  }, []);
+
+  // While the poster is up: focus its close button, and Escape closes it.
+  useEffect(() => {
+    if (!posterOpen) return;
+    close.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") losePolice();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [posterOpen, losePolice]);
+
+  const bumpClass = flashing ? styles.wantedFlash : bumps ? styles.wantedBump : undefined;
+
+  return (
+    <>
+      <button type="button" className={styles.wanted} onClick={tap} aria-label={`Wanted level: ${stars} of ${MAX_STARS} stars`}>
+        <span key={bumps} className={bumpClass}>
+          {"★".repeat(stars) + "☆".repeat(MAX_STARS - stars)}
+        </span>
+      </button>
+      {flashing &&
+        createPortal(<div key={run} className={`${styles.eggLayer} ${styles.policeLayer}`} aria-hidden="true" />, document.body)}
+      {posterOpen &&
+        createPortal(
+          <div className={`${styles.eggLayer} ${styles.posterLayer}`}>
+            <div className={styles.poster} role="dialog" aria-modal="true" aria-labelledby="wanted-poster-title">
+              <button ref={close} type="button" className={styles.posterClose} onClick={losePolice} aria-label="Close the poster">
+                ×
+              </button>
+              <p className={styles.posterStars} aria-hidden="true">
+                ★★★★★
+              </p>
+              <h2 id="wanted-poster-title" className={styles.posterTitle}>
+                Wanted
+              </h2>
+              <p className={styles.posterWho}>{poster.wanted.join(" · ")}</p>
+              <p className={styles.posterCrime}>{poster.crime}</p>
+              <p className={styles.posterReward}>
+                <span>Reward</span>
+                {poster.reward}
+              </p>
+              <p className={styles.posterSeen}>
+                <span>Last seen</span>
+                {poster.lastSeen}
+              </p>
+              <Link href={routes.register.href} className={styles.posterLink}>
+                Turn yourself in <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+/** Two short honks, made with the Web Audio API (no sound file). */
+const playHorn = () => {
+  if (!("AudioContext" in window)) return;
+  const audio = new AudioContext();
+  const filter = audio.createBiquadFilter();
+  const volume = audio.createGain();
+  filter.type = "lowpass";
+  filter.frequency.value = 1400;
+  volume.gain.value = 0;
+  volume.connect(filter).connect(audio.destination);
+
+  const now = audio.currentTime;
+  for (const [start, end] of [
+    [0, 0.32],
+    [0.42, 1.05],
+  ] as const) {
+    volume.gain.setValueAtTime(0, now + start);
+    volume.gain.linearRampToValueAtTime(0.12, now + start + 0.03);
+    volume.gain.setValueAtTime(0.12, now + end - 0.05);
+    volume.gain.linearRampToValueAtTime(0, now + end);
+  }
+
+  for (const frequency of [277, 349]) {
+    const tone = audio.createOscillator();
+    tone.type = "sawtooth";
+    tone.frequency.value = frequency;
+    tone.connect(volume);
+    tone.start(now);
+    tone.stop(now + 1.1);
+  }
+  window.setTimeout(() => void audio.close(), 1400);
+};
+
+const HONKS_TO_STOP = 3;
+const BRAKE_MS = 450;
+
+/** Where the stopped train sits inside the closing scene, so the conductor's bubble can sit above it. */
+type Spot = { left: number; top: number };
+
+/**
+ * Train horn: click the train in the closing scene and it honks (with a little jolt).
+ * Honk three times and it brakes to a stop; the conductor offers you a ticket to HACKNITR.
+ * Close the bubble and the train pulls away again.
+ */
+export function AboutTrain() {
+  const train = useRef<HTMLDivElement>(null);
+  const [honks, setHonks] = useState(0);
+  const [spot, setSpot] = useState<Spot | null>(null);
+  const stopped = honks >= HONKS_TO_STOP;
+
+  // Brake: slow the train's own drive animation, then hold it (so it never jumps), and call the conductor.
+  useEffect(() => {
+    const element = train.current;
+    if (!stopped || !element) return;
+    const drives = element.getAnimations();
+    for (const drive of drives) drive.updatePlaybackRate(0.3);
+    const brake = window.setTimeout(() => {
+      for (const drive of drives) drive.pause();
+      const scene = element.offsetParent?.getBoundingClientRect();
+      const box = element.getBoundingClientRect();
+      setSpot({ left: box.left - (scene?.left ?? 0), top: box.top - (scene?.top ?? 0) });
+    }, BRAKE_MS);
+    return () => {
+      window.clearTimeout(brake);
+      for (const drive of drives) {
+        drive.updatePlaybackRate(1);
+        drive.play();
+      }
+    };
+  }, [stopped]);
+
+  const honk = () => {
+    playHorn();
+    if (!stopped) setHonks(honks + 1);
+  };
+
+  const leave = () => {
+    setSpot(null);
+    setHonks(0);
+  };
+
+  return (
+    <>
+      <div ref={train} className={styles.closingTrain}>
+        <button type="button" className={styles.trainButton} aria-label="Train: honk the horn" onClick={honk}>
+          <span key={honks} className={`${styles.trainArt} ${honks ? styles.trainJolt : ""}`} />
+        </button>
+      </div>
+      {spot && (
+        <div className={styles.conductor} style={{ left: spot.left, top: spot.top }} role="status">
+          <button type="button" className={styles.conductorClose} onClick={leave} aria-label="Close and let the train go">
+            ×
+          </button>
+          <span className={styles.conductorName}>Conductor</span>
+          Ticket to HACKNITR 8.0?
+          <Link href={routes.register.href} className={styles.conductorLink}>
+            Register now <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      )}
+    </>
+  );
+}

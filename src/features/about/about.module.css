@@ -4,7 +4,8 @@
    ------------------------------------------------------------------ */
 :global(body):has(> .page),
 .page,
-.overlayScroll {
+.overlayScroll,
+.eggLayer {
   --about-ink: #391080;
   --about-deep: #522394;
   --about-pink: #d62991;
@@ -83,6 +84,15 @@
 .closingInner {
   width: min(100% - 2 * max(1.25rem, 5vw), var(--about-frame));
   margin-inline: auto;
+}
+
+/* The closing text block spans the full width; let clicks fall through it to the train behind (only the links catch them). */
+.closing .closingInner {
+  pointer-events: none;
+}
+
+.closing .closingInner a {
+  pointer-events: auto;
 }
 
 /* Shared type */
@@ -223,6 +233,16 @@
   gap: .1rem;
 }
 
+/* The HACKNITR logo in the hero's top-left, opposite the HUD. It scrolls with the page like the rest of the hero. */
+.heroLogo {
+  position: absolute;
+  top: 1.5rem;
+  left: var(--about-gutter);
+  width: auto;
+  height: clamp(2.4rem, 4.6vw, 4.2rem);
+  filter: drop-shadow(0 2px 6px #1e0f3d73);
+}
+
 .wanted,
 .money {
   margin: 0;
@@ -230,6 +250,10 @@
 }
 
 .wanted {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
   color: var(--about-ink);
   font-size: 2rem;
   letter-spacing: .12em;
@@ -365,95 +389,142 @@
 }
 
 /* ------------------------------------------------------------------
-   Radio bar ("Now playing", like GTA's station banner)
+   GPS strip (a route to the venue, like the GTA minimap route)
    ------------------------------------------------------------------ */
-.radioBar {
+.gpsBar {
   border-block: 2px solid #ffd23f59;
   background: linear-gradient(#42208b, #382a9b 75%, #3f64ab);
   box-shadow: inset 0 1px 0 #ffffff26;
   color: var(--white);
 }
 
-.radioInner {
+.gpsInner {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.5rem;
   width: min(100% - 2 * max(1.25rem, 5vw), var(--about-frame));
-  min-height: 4rem;
+  min-height: 4.5rem;
   margin: 0 auto;
   font-family: var(--about-label);
   font-weight: 800;
   text-transform: uppercase;
 }
 
-.radioInner p {
+.gpsInner p {
   margin: 0;
 }
 
-/* Five bouncing bars */
-.equalizer {
+/* A button: tapping the radar starts the wrong-turn easter egg. */
+.gpsTag {
   display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 1.6rem;
+  align-items: center;
+  gap: .55rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.15rem;
+  letter-spacing: .14em;
+  text-transform: inherit;
+  cursor: pointer;
 }
 
-.equalizer i {
-  width: 4px;
-  height: 100%;
-  border-radius: 2px;
-  background: linear-gradient(var(--about-pink), var(--about-gold));
-  transform-origin: bottom;
-  scale: 1 .5;
+/* Radar dish: a ring with a sweeping wedge */
+.gpsIcon {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--about-gold);
+  border-radius: 50%;
+  background: conic-gradient(#ffd23fcc 0 60deg, transparent 60deg);
 }
 
-.radioStation {
-  display: grid;
-  line-height: 1;
-  font-size: clamp(1.35rem, 1.8vw, 1.7rem);
+.gpsRoute {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: .9rem;
+  font-size: .85rem;
+  letter-spacing: .12em;
   white-space: nowrap;
 }
 
-.radioLabel {
-  margin-bottom: .2rem;
+.gpsStart {
+  opacity: .75;
+}
+
+.gpsEnd {
   color: var(--about-gold);
-  font-size: .75rem;
+}
+
+/* Gold dashes ahead; the stretch already driven turns solid pink. */
+.gpsTrack {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--about-gold) 0 .7rem, transparent .7rem 1.2rem);
+}
+
+.gpsTrack::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(clamp(0, var(--gps, 1), 1) * 100%);
+  border-radius: inherit;
+  background: var(--about-pink);
+  box-shadow: 0 0 .5rem #d62991aa;
+}
+
+/* The player arrow */
+.gpsBlip {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--gps, 1) * 100%);
+  width: 1.2rem;
+  height: 1.2rem;
+  background: var(--white);
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
+  opacity: var(--gps-show, 1);
+  translate: -50% calc(-50% + var(--gps-y, 0) * 1rem);
+  rotate: var(--gps-turn, 0deg);
+  scale: var(--gps-dir, 1) 1;
+}
+
+.gpsReadout {
+  border-left: 1px solid #ffffff2e;
+  padding-left: 1.5rem;
+  font-size: clamp(1.1rem, 1.4vw, 1.35rem);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+.gpsLabel {
+  display: block;
+  margin-bottom: .15rem;
+  color: var(--about-gold);
+  font-size: .72rem;
   letter-spacing: .16em;
 }
 
-/* The tracks sit on top of each other; each one tunes in for its slot of the 12s loop. */
-.radioTracks {
-  position: relative;
-  flex: 1;
-  height: 1.6rem;
-  overflow: hidden;
-  border-left: 1px solid #ffffff2e;
-  padding-left: 1.25rem;
-  font-size: clamp(1.15rem, 1.5vw, 1.45rem);
-  letter-spacing: .03em;
-}
-
-.radioTracks span {
-  position: absolute;
-  left: 1.25rem;
-  opacity: 0;
-  white-space: nowrap;
-}
-
-.radioTracks span:first-child {
-  opacity: 1;
-}
-
-.radioDial {
-  font-size: 1.05rem;
-  letter-spacing: .1em;
-  opacity: .8;
-  white-space: nowrap;
-}
-
-.radioDial span {
+.gpsReadout strong {
+  display: inline-block;
+  min-width: 4.2em;
   color: var(--about-gold);
-  font-size: .8em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 64rem) {
+  .gpsInner {
+    flex-wrap: wrap;
+    gap: .8rem 1.25rem;
+    padding-block: 1rem;
+  }
+
+  .gpsRoute {
+    flex-basis: 100%;
+    order: 3;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -716,13 +787,14 @@
   background: url("/intro/layers/sky.webp") center 80% / cover no-repeat;
 }
 
-.closingArt::after {
+.closingFog {
   position: absolute;
   inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     linear-gradient(180deg, #5ed0e68c, #5ed0e600 25%),
     linear-gradient(90deg, #fff6dcf0, #fff6dcd1 45%, #fff6dc00 70%);
-  content: "";
 }
 
 .closingRiver {
@@ -759,12 +831,28 @@
   background: url("/intro/layers/arch.webp") center bottom / contain no-repeat;
 }
 
+/* The train drives across (this box moves); the button inside is the clickable art. */
 .closingTrain {
   position: absolute;
   right: 4%;
   bottom: 13%;
+  z-index: -1;
   width: 24%;
   aspect-ratio: 1640 / 282;
+}
+
+.trainButton {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.trainArt {
+  position: absolute;
+  inset: 0;
   background: url("/intro/layers/train.webp") center / contain no-repeat;
 }
 
@@ -965,20 +1053,14 @@
     animation: about-sway 7s ease-in-out infinite;
   }
 
-  /* Radio: the equalizer bounces and the tracks tune in one after another. */
-  .equalizer i {
-    animation: about-eq .9s ease-in-out infinite alternate;
+  /* GPS: the radar sweeps, and the destination star pings when the blip arrives. */
+  .gpsIcon {
+    animation: about-radar 2.4s linear infinite;
   }
 
-  .equalizer i:nth-child(2) { animation-duration: .7s; animation-delay: -.2s; }
-  .equalizer i:nth-child(3) { animation-duration: 1.1s; animation-delay: -.5s; }
-  .equalizer i:nth-child(4) { animation-duration: .6s; animation-delay: -.1s; }
-  .equalizer i:nth-child(5) { animation-duration: .95s; animation-delay: -.35s; }
-
-  .radioTracks span,
-  .radioTracks span:first-child {
-    opacity: 0;
-    animation: about-tune 12s calc(var(--track, 0) * 4s) linear infinite;
+  .gpsBar[data-gps="arrived"] .gpsEnd {
+    display: inline-block;
+    animation: about-ping .5s ease-in-out 2;
   }
 
   .field [data-about-motion][data-motion-state="waiting"] {
@@ -1081,20 +1163,47 @@
   to { opacity: 1; translate: none; }
 }
 
-@keyframes about-eq {
-  from { scale: 1 .25; }
-  to { scale: 1 1; }
+@keyframes about-radar {
+  to { rotate: 1turn; }
 }
 
-/* One 4s slot out of 12s: tune in with a quick static flicker, hold, slide away. */
-@keyframes about-tune {
-  0% { opacity: 0; translate: 0 100%; filter: blur(2px); }
-  2% { opacity: .5; translate: 0 0; filter: blur(1px); }
-  3% { opacity: .15; }
-  5% { opacity: 1; filter: none; }
-  30% { opacity: 1; translate: 0 0; }
-  33.3% { opacity: 0; translate: 0 -100%; }
-  100% { opacity: 0; translate: 0 -100%; }
+/* Drops in, holds, slides back up. */
+@keyframes about-drop {
+  0% { opacity: 0; translate: 0 -2rem; }
+  12%, 85% { opacity: 1; translate: none; }
+  100% { opacity: 0; translate: 0 -1rem; }
+}
+
+@keyframes about-star-blink {
+  0% { color: #ff1f3d; }
+  50% { color: #1f6bff; }
+}
+
+@keyframes about-jolt {
+  0%, 100% { translate: 0 0; }
+  25% { translate: 0 -6%; }
+  50% { translate: -1% 2%; }
+  75% { translate: 1% -2%; }
+}
+
+@keyframes about-fade {
+  from { opacity: 0; }
+}
+
+/* Slapped onto the screen like a poster on a wall. */
+@keyframes about-poster {
+  from { opacity: 0; scale: 1.3; rotate: 4deg; }
+  to { opacity: 1; scale: 1; rotate: -1.5deg; }
+}
+
+@keyframes about-police {
+  0% { box-shadow: inset 0 0 6rem 1.5rem #ff1f3dcc; }
+  50% { box-shadow: inset 0 0 6rem 1.5rem #1f6bffcc; }
+}
+
+@keyframes about-pop {
+  from { opacity: 0; scale: .6; }
+  to { opacity: 1; scale: 1; }
 }
 
 @keyframes about-drift {
@@ -1128,73 +1237,261 @@
 }
 
 /* ------------------------------------------------------------------
-   Easter egg: the coconut palm in the closing scene (AboutCoconut).
-   Its moving parts reuse the home menu's coconut styles (src/features/coconut/coconut.css).
+   Easter eggs (AboutEggs.tsx; the GPS wrong turn is in AboutGps.tsx)
    ------------------------------------------------------------------ */
-.eggPalm {
-  right: 1%;
-  bottom: 1%;
-  z-index: 2;
-  height: 92%;
-  aspect-ratio: 799 / 1440;
-}
 
-.eggPalmArt,
-.eggAuto {
-  position: absolute;
+/* Full-screen layers the eggs open over the page (rendered on <body>, so they sit above everything). */
+.eggLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  justify-items: center;
   pointer-events: none;
 }
 
-.eggPalmArt {
-  inset: 0;
-  background: url("/intro/layers/palm-right.webp") center / 100% 100% no-repeat;
-}
-
-.eggAuto {
-  background: url("/intro/layers/rickshaw.webp") center bottom / contain no-repeat;
-}
-
-.eggNutArt {
-  position: absolute;
-  inset: 0;
-  background-repeat: no-repeat;
-}
-
-.eggHit,
-.eggLetter {
-  border: 0;
-  padding: 0;
-  background: none;
-}
-
-.eggHit:focus-visible,
-.eggLetter:focus-visible {
+.wanted:focus-visible,
+.gpsTag:focus-visible,
+.trainButton:focus-visible {
   outline: 3px dashed var(--about-pink);
   outline-offset: 4px;
 }
 
-/* The puzzle opens full screen over the page, exactly like the home menu's. */
-.eggLayer {
-  position: fixed;
-  z-index: 60;
+/* Wanted stars: each tap bumps the stars; on the fifth, red and blue police lights flash round the screen edge
+   and the WANTED poster opens. */
+.wantedBump {
+  display: inline-block;
+  animation: about-ping .3s ease-in-out;
 }
 
-.eggBack {
+/* Five stars: they blink red and blue with the police lights. */
+.wantedFlash {
+  display: inline-block;
+  animation: about-star-blink .5s steps(1, end) 6;
+}
+
+.policeLayer {
+  align-content: end;
+  padding-bottom: 14vh;
+  animation: about-police .5s steps(1, end) 6;
+}
+
+/* The WANTED poster: an old paper poster that invites you to HACKNITR instead of arresting you. */
+.posterLayer {
+  align-content: center;
+  background: #1e0f3d66;
+  pointer-events: auto;
+  animation: about-fade .3s ease-out both;
+}
+
+.poster {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  width: min(92vw, 26rem);
+  padding: 2rem 2rem 1.75rem;
+  border: 3px solid var(--about-ink);
+  background:
+    radial-gradient(circle at 20% 15%, #fff8e6 0, transparent 55%),
+    radial-gradient(circle at 85% 90%, #e9c98f 0, transparent 50%),
+    #f6e2b6;
+  box-shadow: 0 .6rem 0 var(--about-ink), 0 1.5rem 3rem #1e0f3d80;
+  color: var(--about-ink);
+  text-align: center;
+  /* slightly ragged edges, like torn paper */
+  clip-path: polygon(0 1%, 8% 0, 22% 1.5%, 40% 0, 58% 1%, 76% 0, 92% 1.2%, 100% 0, 99% 22%, 100% 48%, 99% 74%, 100% 100%, 84% 99%, 62% 100%, 44% 98.8%, 24% 100%, 6% 99%, 0 100%, 1% 76%, 0 50%, 1.2% 24%);
+  rotate: -1.5deg;
+  animation: about-poster .5s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+
+.poster p {
+  margin: 0;
+}
+
+.posterClose {
   position: absolute;
-  top: 7vh;
-  left: 7vw;
-  z-index: 3;
+  top: .8rem;
+  right: .8rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--about-ink);
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: var(--about-ink);
+  font: 800 1.3rem/1 var(--about-label);
+  cursor: pointer;
 }
 
-/* The shared puzzle brings its own "← MAIN MENU" button; here our "← BACK" stands in its place. */
-.eggLayer :global(.coco-scene > .back) {
-  visibility: hidden;
+.posterClose:hover,
+.posterClose:focus-visible {
+  background: var(--about-ink);
+  color: #f6e2b6;
 }
 
-@media (max-width: 48rem) {
-  .eggPalm {
-    display: none;
-  }
+.posterStars {
+  color: var(--about-pink);
+  font-size: 1.4rem;
+  letter-spacing: .2em;
+}
+
+.posterTitle {
+  margin: 0;
+  font-family: var(--about-display);
+  font-size: clamp(3.6rem, 9vw, 5rem);
+  letter-spacing: .06em;
+  line-height: .9;
+  text-transform: uppercase;
+}
+
+.posterWho {
+  width: 100%;
+  border-block: 2px solid var(--about-ink);
+  padding-block: .4rem;
+  font-family: var(--about-label);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.posterCrime {
+  font-family: var(--about-body);
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.posterReward,
+.posterSeen {
+  display: grid;
+  gap: .1rem;
+  font-family: var(--about-display);
+  text-transform: uppercase;
+}
+
+.posterReward {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.posterSeen {
+  font-family: var(--about-label);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.posterReward span,
+.posterSeen span {
+  color: var(--about-pink);
+  font-family: var(--about-label);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+
+.posterLink {
+  margin-top: .5rem;
+  padding: .7rem 1.8rem .6rem;
+  background: var(--about-pink);
+  clip-path: var(--about-plate);
+  color: var(--white);
+  font-family: var(--about-display);
+  font-size: 1.35rem;
+  letter-spacing: .05em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.posterLink:hover,
+.posterLink:focus-visible {
+  background: var(--about-ink);
+}
+
+/* GPS wrong turn: the status line turns pink while it is lost. */
+.gpsBar[data-gps="lost"] .gpsLabel {
+  color: var(--about-pink);
+}
+
+/* Train horn: each honk jolts the train. */
+.trainJolt {
+  animation: about-jolt .35s ease-out;
+}
+/* Five honks: the train stops and the conductor leans out with a ticket offer (above the train, out of the fog). */
+.conductor {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: .35rem;
+  width: max-content;
+  max-width: 22rem;
+  padding: .8rem 2.6rem .9rem 1.1rem;
+  border: 3px solid var(--about-ink);
+  border-radius: 1rem 1rem 1rem .25rem;
+  background: var(--white);
+  box-shadow: 0 .4rem 0 #391080;
+  color: var(--about-ink);
+  font-family: var(--about-display);
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  letter-spacing: .03em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  translate: 1.5rem calc(-100% - .7rem);
+  animation: about-pop .35s cubic-bezier(.3, 1.5, .5, 1) both;
+  transform-origin: 0 100%;
+}
+
+.conductorName {
+  color: var(--about-pink);
+  font-family: var(--about-label);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+
+/* Small round × in the corner: closes the bubble and the train leaves. */
+.conductorClose {
+  position: absolute;
+  top: .45rem;
+  right: .45rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--about-ink);
+  border-radius: 50%;
+  padding: 0;
+  background: var(--white);
+  color: var(--about-ink);
+  font: 800 1.1rem/1 var(--about-label);
+  cursor: pointer;
+}
+
+.conductorClose:hover,
+.conductorClose:focus-visible {
+  background: var(--about-ink);
+  color: var(--white);
+}
+
+.conductorLink {
+  margin-top: .2rem;
+  padding: .35rem .9rem .3rem;
+  background: var(--about-pink);
+  clip-path: var(--about-plate);
+  color: var(--white);
+  font-size: .95rem;
+  letter-spacing: .06em;
+  text-decoration: none;
+}
+
+.conductorLink:hover,
+.conductorLink:focus-visible {
+  background: var(--about-ink);
 }
 
 /* ------------------------------------------------------------------
