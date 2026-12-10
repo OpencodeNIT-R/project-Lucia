@@ -1257,14 +1257,14 @@
   outline-offset: 4px;
 }
 
-/* Wanted stars: each tap bumps the stars; on the fifth, red and blue police lights flash round the screen edge
+/* Wanted stars: each tap bumps the stars; at the top level, red and blue police lights flash round the screen edge
    and the WANTED poster opens. */
 .wantedBump {
   display: inline-block;
   animation: about-ping .3s ease-in-out;
 }
 
-/* Five stars: they blink red and blue with the police lights. */
+/* Top wanted level: the stars blink red and blue with the police lights. */
 .wantedFlash {
   display: inline-block;
   animation: about-star-blink .5s steps(1, end) 6;
@@ -1421,7 +1421,7 @@
 .trainJolt {
   animation: about-jolt .35s ease-out;
 }
-/* Five honks: the train stops and the conductor leans out with a ticket offer (above the train, out of the fog). */
+/* Three honks: the train stops and the conductor leans out with a ticket offer (above the train, out of the fog). */
 .conductor {
   position: absolute;
   z-index: 2;

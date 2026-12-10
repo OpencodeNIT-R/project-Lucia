@@ -8,7 +8,7 @@ import styles from "./about.module.css";
 
 /* Easter eggs on the About page. The GPS wrong turn lives in AboutGps.tsx. */
 
-const MAX_STARS = 5;
+const MAX_STARS = 6;
 const START_STARS = 0;
 
 /** A flag that turns on when triggered and switches itself off after `ms`. `run` counts the triggers. */
@@ -70,7 +70,7 @@ const playSiren = () => {
   window.setTimeout(() => void audio.close(), SIREN_SECONDS * 1000 + 300);
 };
 
-/* EDIT ME: the wanted poster that opens at five stars. */
+/* EDIT ME: the wanted poster that opens at the top wanted level. */
 const poster = {
   wanted: ["Builders", "Designers", "Dreamers"],
   crime: "For crimes against boring ideas",
@@ -79,7 +79,7 @@ const poster = {
 };
 
 /**
- * Wanted stars: each click adds one. At five stars a siren wails, the stars blink, police lights flash round the screen,
+ * Wanted stars: each click adds one. At the top level (six stars) a siren wails, the stars blink, police lights flash round the screen,
  * and a WANTED poster invites you to the hackathon. Closing the poster loses the cops: the stars drop to zero.
  */
 export function AboutWanted() {
@@ -134,7 +134,7 @@ export function AboutWanted() {
                 ×
               </button>
               <p className={styles.posterStars} aria-hidden="true">
-                ★★★★★
+                {"★".repeat(MAX_STARS)}
               </p>
               <h2 id="wanted-poster-title" className={styles.posterTitle}>
                 Wanted
