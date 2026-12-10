@@ -1,13 +1,35 @@
-import React from 'react';
+import React, { useEffect, useEffectEvent, useRef } from 'react';
+import { startHeliCrash } from '../../lib/heliCrash';
 
 /**
  * Vice City sunset helicopter flying smoothly across the skyline,
  * with independently rotating main & tail rotor blades and subtle vertical bobbing.
+ * Two taps is the wanted-level easter egg: the second one sends it down on the
+ * scripted crash in lib/heliCrash.ts, shaped by where and when it was hit.
  */
-export const AnimatedHelicopter: React.FC = () => {
+export const AnimatedHelicopter: React.FC<{
+  onHit?: () => void;
+  onSettle?: (wreck: DOMRect) => void;
+  hits?: number;
+  crashed?: boolean;
+  gone?: boolean;
+}> = ({ onHit, onSettle, hits = 0, crashed = false, gone = false }) => {
+  const flightRef = useRef<HTMLDivElement>(null);
+  const bobRef = useRef<HTMLDivElement>(null);
+  const hitPoint = useRef<{ x: number; y: number } | null>(null);
+  const settle = useEffectEvent((wreck: DOMRect) => onSettle?.(wreck));
+
+  useEffect(() => {
+    if (!crashed || !flightRef.current || !bobRef.current) return;
+    return startHeliCrash(flightRef.current, bobRef.current, { hit: hitPoint.current, onSettle: settle });
+  }, [crashed]);
+
   return (
-    <div className="vc-heli-flight" aria-hidden="true">
-      <div className="vc-heli-bob">
+    <div
+      ref={flightRef}
+      className={`vc-heli-flight${hits > 0 ? " is-damaged" : ""}${crashed ? " is-crashing" : ""}${gone ? " is-gone" : ""}`}
+    >
+      <div ref={bobRef} className="vc-heli-bob" aria-hidden="true">
         <svg viewBox="0 0 180 72" className="vc-heli-svg" fill="none">
           {/* Landing skids */}
           <path
@@ -63,6 +85,18 @@ export const AnimatedHelicopter: React.FC = () => {
           <circle cx="101" cy="40" r="2.2" fill="#ff74b8" className="vc-heli-strobe" />
         </svg>
       </div>
+      {!crashed && onHit && (
+        <button
+          type="button"
+          className="vc-heli-hit"
+          onClick={(event) => {
+            // detail 0 means keyboard activation, which has no real pointer position.
+            hitPoint.current = event.detail > 0 ? { x: event.clientX, y: event.clientY } : null;
+            onHit();
+          }}
+          aria-label="Shake the skyline helicopter"
+        />
+      )}
     </div>
   );
 };
