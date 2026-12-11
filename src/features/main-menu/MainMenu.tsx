@@ -6,6 +6,7 @@ import { EventMap } from "@/features/event-map/EventMap";
 import { Timeline } from "@/features/timeline/Timeline";
 import { GalleryExperience } from "@/features/gallery/components/GalleryExperience";
 import { SponsorsPage } from "@/features/sponsors/pages/SponsorsPage";
+import { About } from "@/features/about/About";
 import { CoconutPalm } from "@/features/coconut/CoconutPalm";
 import { CoconutPuzzle } from "@/features/coconut/CoconutPuzzle";
 import { RickshawEgg } from "@/features/rickshaw/RickshawEgg";
@@ -88,7 +89,7 @@ export function MainMenu() {
     if (target === "EVENT MAP") return fadeTo("map");
     if (target === "TIMELINE") return fadeTo("timeline");
     const selected =
-      target === "GALLERY" ? "gallery" : target === "SPONSORS" ? "sponsors" : target;
+      target === "GALLERY" ? "gallery" : target === "SPONSORS" ? "sponsors" : target === "ABOUT HACKNITR" ? "about" : target;
     setTip(tips[Math.floor(Math.random() * tips.length)]); setLoading(true);
     requestAnimationFrame(() => requestAnimationFrame(() => { setScene(selected); setLoading(false); }));
   };
@@ -136,6 +137,7 @@ export function MainMenu() {
       {scene && (
         <div className={`scene-layer${dramatic(scene) && veil ? " closing" : ""}`} key={scene}>
           {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : scene === "sponsors" ? <SponsorsPage onClose={close} /> : scene === "timeline" ? <Timeline onClose={() => fadeTo("")} />
+            : scene === "about" ? <About onClose={close} />
             : scene === "coconut" ? <CoconutPuzzle index={puzzle} from={letterFrom} onClose={close} /> : scene === "bug" ? <BugReport from={reportFrom} onClose={close} /> : <InfoScene title={scene} onClose={close} />}
         </div>
       )}
