@@ -1,0 +1,425 @@
+/* The metro's lost & found (src/features/train). Positions are percentages of the 2560x1440 scene art,
+   so everything follows the intro's cover scaling and wordmark mask. */
+/* Only while the intro is showing the city: once the wordmark has landed the mask is invisible,
+   and a live train would sit over the menu as a ghost click target. */
+.opening:not(.done) .living-train.is-egg {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.living-train.is-honking img {
+  animation: train-honk 0.75s ease;
+}
+@keyframes train-honk {
+  0%, 100% { filter: none; }
+  28% { filter: brightness(1.35) saturate(1.3) drop-shadow(0 0 10px rgb(255 210 74 / 0.75)); }
+}
+
+.train-egg {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* The opening doors, centred on the train's door column (the sprite's doors are ~60% of its height). */
+.train-door {
+  position: absolute;
+  width: 1.75%;
+  height: 5.9%;
+  transform: translateX(-50%);
+  animation: train-door-away 0.35s ease 1.45s both;
+  overflow: hidden;
+  background: #160b2f;
+  border: 1px solid rgb(255 243 220 / 0.35);
+  box-shadow: 0 0 10px rgb(255 210 74 / 0.25);
+  pointer-events: none;
+}
+.train-door::before,
+.train-door::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  background: #2a1746;
+  border: 1px solid rgb(255 243 220 / 0.5);
+  animation: train-door-left 1.5s ease-in-out 0.08s both;
+}
+.train-door::before { left: 0; }
+.train-door::after { right: 0; animation-name: train-door-right; }
+@keyframes train-door-left {
+  0%, 18% { transform: translateX(0); }
+  42%, 78% { transform: translateX(-96%); }
+  100% { transform: translateX(0); }
+}
+@keyframes train-door-right {
+  0%, 18% { transform: translateX(0); }
+  42%, 78% { transform: translateX(96%); }
+  100% { transform: translateX(0); }
+}
+@keyframes train-door-away {
+  to { opacity: 0; }
+}
+
+/* A commuter steps down onto the platform and walks off. */
+.train-commuter {
+  position: absolute;
+  width: 1.5%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: train-commuter 1.35s cubic-bezier(0.3, 0.7, 0.3, 1) 0.34s both;
+}
+.train-commuter svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+@keyframes train-commuter {
+  0% { top: var(--commuter-from); opacity: 0; transform: translateX(-50%); }
+  12% { opacity: 1; }
+  55% { top: var(--commuter-to); opacity: 1; transform: translateX(-50%); }
+  80% { top: var(--commuter-to); opacity: 1; transform: translateX(-50%); }
+  100% { top: var(--commuter-to); opacity: 0; transform: translateX(-140%); }
+}
+
+/* The briefcase falls, bounces once, then waits, glowing, to be clicked. */
+.train-case {
+  position: absolute;
+  top: var(--case-to);
+  width: clamp(20px, 1.8%, 38px);
+  aspect-ratio: 40 / 30;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 0 7px rgb(255 210 74 / 0.7));
+  animation: train-case-drop 0.92s cubic-bezier(0.3, 0.7, 0.3, 1) 0.52s both;
+  transition: opacity 0.25s;
+}
+.train-case.is-open {
+  opacity: 0;
+  pointer-events: none;
+  animation: none; /* the drop animation's fill would otherwise keep it visible */
+}
+.train-case-glow {
+  position: absolute;
+  inset: -90%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 210 74 / 0.55), rgb(255 95 168 / 0.2) 58%, transparent);
+  pointer-events: none;
+}
+.train-case-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.train-case.is-ready .train-case-art {
+  animation: train-case-bob 1.7s ease-in-out infinite alternate;
+}
+@keyframes train-case-bob {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-9%) rotate(2deg); }
+}
+.train-case svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes train-case-drop {
+  0% { top: var(--case-from); opacity: 0; transform: translateX(-50%) rotate(-18deg) scale(0.6); }
+  10% { opacity: 1; }
+  62% { top: var(--case-to); transform: translateX(-50%) rotate(9deg) scale(1); }
+  74% { top: calc(var(--case-to) - 2.4%); transform: translateX(-50%) rotate(-4deg) scale(1); }
+  86% { top: var(--case-to); transform: translateX(-50%) rotate(2deg) scale(1); }
+  100% { top: var(--case-to); opacity: 1; transform: translateX(-50%); }
+}
+
+.train-case-tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 2px 4px;
+  border: 1px solid rgb(255 243 220 / 0.7);
+  background: #160b2f;
+  color: #ffd24a;
+  font: 700 clamp(6px, 0.5vw, 10px) / 1 var(--font-barlow);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.train-case.is-ready .train-case-tag,
+.train-case:hover .train-case-tag {
+  opacity: 1;
+}
+.train-case.is-ready .train-case-tag {
+  animation: train-tag-in 0.3s ease-out 0.1s both;
+}
+@keyframes train-tag-in {
+  from { opacity: 0; transform: translate(-50%, 4px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .living-train.is-honking img { animation: none; }
+  .train-door,
+  .train-commuter { display: none; }
+  .train-case { animation: none !important; opacity: 1; }
+  .train-case.is-open { opacity: 0; }
+  .train-case.is-ready .train-case-art { animation: none; }
+  .train-case.is-ready .train-case-tag { animation: none; opacity: 1; }
+}
+
+/* The note itself, portalled to <body> so the intro's mask can't clip it. */
+.train-letter-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.92);
+  backdrop-filter: blur(3px);
+  animation: train-fade 0.2s ease;
+}
+@keyframes train-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.train-letter {
+  min-height: 100%;
+}
+.train-letter h2 {
+  font-size: clamp(40px, 6.5vw, 76px);
+}
+.train-note {
+  position: relative;
+  padding-right: 120px;
+}
+.train-note-stamp {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border: 3px double var(--pink);
+  color: var(--pink);
+  transform: rotate(7deg);
+  font: 700 11px / 1.25 var(--font-barlow);
+  letter-spacing: 0.12em;
+  text-align: center;
+  opacity: 0.85;
+  pointer-events: none;
+}
+/* The puzzle: loose words to drag onto blanks in a code snippet, or a typed answer. */
+.train-puzzle {
+  margin-top: 16px;
+}
+.train-how {
+  margin: 0 0 10px;
+  color: rgb(255 243 220 / 0.62);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.train-how span {
+  color: var(--yellow);
+}
+
+.train-code {
+  padding: 12px 14px;
+  border: 1px solid rgb(255 243 220 / 0.22);
+  background: var(--ink);
+  font: 600 15px / 1.95 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-x: auto;
+}
+.train-code-line {
+  white-space: pre-wrap;
+}
+
+.train-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.6em;
+  margin: 0 2px;
+  padding: 1px 8px;
+  border: 1px dashed rgb(255 210 74 / 0.75);
+  background: rgb(255 210 74 / 0.07);
+  color: var(--yellow);
+  font: inherit;
+  font-size: 0.92em;
+  letter-spacing: 0.04em;
+  vertical-align: baseline;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.train-blank:not(:disabled):hover,
+.train-blank:not(:disabled):focus-visible {
+  border-color: var(--yellow);
+  background: rgb(255 210 74 / 0.16);
+  outline: none;
+}
+.train-blank:disabled {
+  cursor: default;
+}
+.train-blank.is-filled {
+  border-style: solid;
+  background: rgb(255 210 74 / 0.16);
+}
+.train-blank.is-wrong {
+  border-color: var(--pink);
+  color: var(--pink);
+  animation: train-nope 0.38s ease-in-out;
+}
+
+.train-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.train-chip {
+  padding: 6px 10px;
+  border: 1px dashed rgb(255 210 74 / 0.6);
+  background: rgb(255 210 74 / 0.08);
+  color: var(--yellow);
+  font: 700 14px / 1 var(--font-barlow);
+  letter-spacing: 0.08em;
+  cursor: grab;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+}
+.train-chip:hover,
+.train-chip:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--yellow);
+  outline: none;
+}
+.train-chip.is-selected {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+.train-chip:active {
+  cursor: grabbing;
+}
+
+/* A typed answer to a riddle or cipher. */
+.train-answer {
+  margin-top: 16px;
+}
+.train-answer-label {
+  display: block;
+  margin-bottom: 8px;
+  color: rgb(255 243 220 / 0.6);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.train-answer-row {
+  display: flex;
+  gap: 8px;
+}
+.train-answer input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgb(255 243 220 / 0.3);
+  background: var(--ink);
+  color: var(--white);
+  font: 700 15px / 1.2 var(--font-barlow);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.train-answer input::placeholder {
+  color: rgb(255 243 220 / 0.35);
+}
+.train-answer input:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+.train-answer button {
+  flex: none;
+  padding: 0 14px;
+  border: 1px solid var(--yellow);
+  background: var(--yellow);
+  color: var(--ink);
+  font: 700 13px / 1 var(--font-barlow);
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.train-answer button:hover {
+  filter: brightness(1.08);
+}
+.train-answer.is-wrong input {
+  border-color: var(--pink);
+  animation: train-nope 0.4s ease-in-out;
+}
+
+.train-solved {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 2px solid var(--yellow);
+  background: rgb(255 210 74 / 0.1);
+  animation: train-stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.train-solved-kicker {
+  margin: 0 0 6px;
+  color: var(--yellow);
+  font: 700 12px / 1 var(--font-barlow);
+  letter-spacing: 0.16em;
+}
+.train-solved h4 {
+  margin: 0 0 6px;
+  color: var(--white);
+  font: 700 clamp(18px, 2vw, 24px) / 1.1 var(--font-barlow);
+  letter-spacing: 0.04em;
+}
+.train-solved p:last-child {
+  margin: 0;
+  color: rgb(255 243 220 / 0.82);
+  font-size: 15px;
+}
+@keyframes train-stamp {
+  from { opacity: 0; transform: scale(0.9) rotate(-1.5deg); }
+}
+@keyframes train-nope {
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+}
+.train-note-foot {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 243 220 / 0.2);
+  color: rgb(255 243 220 / 0.65);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 700px) {
+  .train-note {
+    padding-right: 22px;
+  }
+  .train-note-stamp {
+    position: static;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    margin: 0 0 14px;
+    padding: 5px 8px;
+    border-width: 2px;
+    transform: none;
+  }
+  .train-note-stamp br {
+    display: none;
+  }
+}

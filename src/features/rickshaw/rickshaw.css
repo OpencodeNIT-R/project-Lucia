@@ -1,0 +1,133 @@
+/* Rickshaw easter egg (src/features/rickshaw): tap the auto three times quickly; it honks, backs off to the right,
+   and returns with a dev passenger and a bug report. The report uses the menu's info-scene styles. */
+
+.rick { position: absolute; }
+.rick-ride { position: absolute; inset: 0; will-change: transform; }
+.rick-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rick-art { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* The menu sits under the intro until it lands: no invisible hot spots. */
+.opening:not(.done) :is(.rick-hit, .rick-passenger) { pointer-events: none; }
+
+/* It leans towards the pointer while it is parked. */
+.rick-art { transition: transform .25s ease; }
+.rick.hover .rick-art { transform: rotate(-0.7deg) translateY(-1.2%); }
+
+/* Back out to the right (it faces left), vanish, then drive forward again into its spot. */
+.rick-off .rick-ride { animation: rick-away .9s cubic-bezier(.45, 0, .85, .4) both; }
+.rick-away .rick-ride { visibility: hidden; }
+.rick-back .rick-ride { animation: rick-return .95s cubic-bezier(.2, .75, .3, 1) both; }
+.rick-arrived .rick-ride { transform: none; }
+@keyframes rick-away { to { transform: translateX(85vw); } }
+@keyframes rick-return { from { transform: translateX(85vw); } to { transform: translateX(0); } }
+
+/* The dev in the back, holding the laptop. */
+.rick-passenger {
+  position: absolute;
+  left: 56%;
+  bottom: 30%;
+  display: block;
+  width: 19%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 0 8px rgb(255 210 74 / .55));
+  animation: rick-in .55s cubic-bezier(.2, 1.4, .4, 1) both;
+  -webkit-tap-highlight-color: transparent;
+}
+.rick-passenger svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rick-passenger:hover { animation: none; transform: translateY(-3%) scale(1.04); }
+.rick-passenger:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+.rick-quiet { pointer-events: none; animation: none; }
+.rick-screen { animation: rick-screen 1.6s ease-in-out infinite alternate; }
+@keyframes rick-screen { from { opacity: .55; } to { opacity: 1; } }
+@keyframes rick-in { from { opacity: 0; transform: translateY(12%) scale(.82); } }
+
+.rick-tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  transform: translateX(-50%);
+  padding: 2px 4px;
+  border: 1px solid rgb(255 243 220 / .7);
+  background: #160b2f;
+  color: #ffd24a;
+  font: 700 clamp(6px, .5vw, 10px) / 1 var(--font-barlow);
+  letter-spacing: .14em;
+  white-space: nowrap;
+  animation: rick-tag 1.8s ease-in-out infinite alternate;
+}
+@keyframes rick-tag { from { opacity: .65; } to { opacity: 1; } }
+
+/* The report: five tappable lines. The broken one is whichever carries bug: true in src/content/bug-report.ts. */
+.rick-intro { margin: 0 0 18px; }
+.rick-code { display: grid; gap: 4px; margin: 0; }
+.rick-line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  background: rgb(255 255 255 / .04);
+  color: var(--white);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.rick-line:hover { border-color: rgb(255 243 220 / .35); background: rgb(255 255 255 / .08); }
+.rick-line:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.rick-line-no {
+  flex: none;
+  width: 18px;
+  color: var(--pink);
+  font: 700 12px / 1 var(--font-barlow);
+  letter-spacing: .08em;
+}
+.rick-line code {
+  overflow-wrap: anywhere;
+  font: 600 15px / 1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.rick-wrong { margin: 16px 0 0; color: var(--pink); font-weight: 700; font-size: 15px; letter-spacing: .04em; }
+.rick-nope { animation: rick-nope .4s ease-in-out; }
+@keyframes rick-nope {
+  20% { transform: translateX(-8px) rotate(-.5deg); }
+  45% { transform: translateX(7px) rotate(.4deg); }
+  70% { transform: translateX(-4px); }
+}
+
+.rick-solved { animation: rick-stamp .5s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes rick-stamp { from { opacity: 0; transform: scale(.85) rotate(-2deg); } }
+.rick-found-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--yellow);
+  background: rgb(255 210 74 / .08);
+}
+.rick-found-line span { color: var(--pink); font: 700 12px / 1 var(--font-barlow); }
+.rick-found-line code { color: var(--yellow); font: 600 14px / 1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+
+@media (max-width: 700px) {
+  .rick-line code { font-size: 13px; }
+  .rick-found-line code { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rick-art { transition: none; }
+  .rick-off .rick-ride, .rick-back .rick-ride { animation: none; }
+  .rick-passenger, .rick-tag, .rick-screen, .rick-solved, .rick-nope { animation: none; }
+  .rick.hover .rick-art { transform: none; }
+}

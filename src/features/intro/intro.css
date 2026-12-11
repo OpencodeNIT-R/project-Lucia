@@ -17,8 +17,9 @@ html,body{overflow-x:clip}
 /* Without JS: the CSS start frame (stem of the I filling the screen; 72.71% centres it at 4000%) */
 .opening-mask{-webkit-mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;will-change:mask-size,mask-position,opacity}
 .opening-bg{position:absolute;inset:0;background:var(--op-ground);transform:scale(1.2);will-change:transform}
-.opening-overlay{position:absolute;inset:0;background:#fff;opacity:0}
-.opening-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14svh 0 5svh}
+/* Decorative only: they must not swallow clicks on the scene below (e.g. the metro easter egg). */
+.opening-overlay{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.opening-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14svh 0 5svh;pointer-events:none}
 .opening-kicker{margin:0;font-size:20px;font-weight:700;text-shadow:0 1px 12px var(--op-shade)}
 .opening-hint{margin:0;font-size:16px;font-weight:600;opacity:.85}
 .opening-hint::after{content:'';display:block;width:2px;height:36px;margin:8px auto 0;background:currentColor;animation:op-drip 1.6s ease-in-out infinite;transform-origin:top}
