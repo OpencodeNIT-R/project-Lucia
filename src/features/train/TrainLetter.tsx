@@ -1,0 +1,64 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { LetterReveal } from "@/components/ui/letter/LetterReveal";
+import { trainCopy, type TrainNote } from "@/content/train-notes";
+import { TrainPuzzle } from "./TrainPuzzle";
+import "./train.css";
+
+// The note from the briefcase. It arrives in the same envelope as the coconut puzzle and the
+// Herald, but is rendered in a body portal (see TrainEgg) so the intro's wordmark mask can't clip it.
+export function TrainLetter({ note, from, onClose }: { note: TrainNote; from: DOMRect | null; onClose: () => void }) {
+  const back = useRef<HTMLButtonElement>(null);
+  const close = useRef(onClose);
+
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    // The intro is scroll-driven: hold it still while the note is being read, then put it back exactly.
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  return (
+    <div className="train-letter-layer">
+      <LetterReveal
+        className="scene info-scene train-letter"
+        from={from}
+        seal="8"
+        onOpened={() => {
+          const target = document.querySelector<HTMLElement>(".train-letter [data-autofocus]");
+          (target ?? back.current)?.focus({ preventScroll: true });
+        }}
+      >
+        <button ref={back} type="button" className="back" onClick={onClose}>
+          ← BACK TO THE CITY <kbd>ESC</kbd>
+        </button>
+        <p className="eyebrow">{trainCopy.eyebrow}</p>
+        <h2>{trainCopy.title}</h2>
+        <article className="info-card train-note" data-letter-card>
+          <span className="train-note-stamp" aria-hidden="true">
+            METRO
+            <br />
+            8:08
+          </span>
+          <h3>{note.heading}</h3>
+          <p>{note.body}</p>
+          <TrainPuzzle note={note} />
+          <p className="train-note-foot">{trainCopy.footer}</p>
+        </article>
+      </LetterReveal>
+    </div>
+  );
+}

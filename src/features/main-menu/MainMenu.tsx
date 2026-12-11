@@ -8,16 +8,21 @@ import { GalleryExperience } from "@/features/gallery/components/GalleryExperien
 import { SponsorsPage } from "@/features/sponsors/pages/SponsorsPage";
 import { CoconutPalm } from "@/features/coconut/CoconutPalm";
 import { CoconutPuzzle } from "@/features/coconut/CoconutPuzzle";
+import { RickshawEgg } from "@/features/rickshaw/RickshawEgg";
+import { BugReport } from "@/features/rickshaw/BugReport";
 import { coconutPuzzles } from "@/content/coconut-puzzles";
 import { menuDetails, menuItems } from "@/content/menu";
 import { tips } from "@/content/tips";
 import "./main-menu.css";
 
-// The palm on the right hides the coconut easter egg (src/features/coconut).
-function CityBackdrop({ onLetter }: { onLetter: (from: DOMRect) => boolean }) {
+// The palm on the right hides the coconut easter egg (src/features/coconut); the auto hides the rickshaw one (src/features/rickshaw).
+function CityBackdrop({ onLetter, onReport }: { onLetter: (from: DOMRect) => boolean; onReport: (from: DOMRect) => boolean }) {
   return (
     <div className="backdrop" aria-hidden="true">
-      <LivingScene variant="backdrop" slots={{ "palm-right": (img, box) => <CoconutPalm img={img} box={box} onOpen={onLetter} /> }} />
+      <LivingScene variant="backdrop" slots={{
+        "palm-right": (img, box) => <CoconutPalm img={img} box={box} onOpen={onLetter} />,
+        rickshaw: (img, box) => <RickshawEgg img={img} box={box} onOpen={onReport} />,
+      }} />
     </div>
   );
 }
@@ -63,7 +68,7 @@ const dramatic = (s: string) => s === "map" || s === "timeline";
 
 export function MainMenu() {
   const [active, setActive] = useState(0), [scene, setScene] = useState(""), [loading, setLoading] = useState(false), [tip, setTip] = useState("");
-  const [veil, setVeil] = useState(false), [leaving, setLeaving] = useState(false), [puzzle, setPuzzle] = useState(0), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), fade = useRef<ReturnType<typeof setTimeout> | 0>(0);
+  const [veil, setVeil] = useState(false), [leaving, setLeaving] = useState(false), [puzzle, setPuzzle] = useState(0), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), [reportFrom, setReportFrom] = useState<DOMRect | null>(null), fade = useRef<ReturnType<typeof setTimeout> | 0>(0);
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
   const fadeTo = (next: string) => {
     if (fade.current) return;
@@ -94,6 +99,12 @@ export function MainMenu() {
     setPuzzle(Math.floor(Math.random() * coconutPuzzles.length)); setLetterFrom(from); setScene("coconut");
     return true;
   };
+  // The rickshaw's passenger was clicked: open the bug report, flying in from where they sit.
+  const openReport = (from: DOMRect) => {
+    if (scene || loading || fade.current) return false;
+    setReportFrom(from); setScene("bug");
+    return true;
+  };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (!document.querySelector(".opening.done") || scene === "map" || fade.current) return; // menu keys only once the intro has landed; the map handles its own keys
@@ -110,7 +121,7 @@ export function MainMenu() {
 
   return (
     <main className={`game${leaving ? " leaving" : ""}`}>
-      <CityBackdrop onLetter={openLetter} />
+      <CityBackdrop onLetter={openLetter} onReport={openReport} />
       <header className="brand">
         <p>WELCOME TO</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- the intro reads this element's box and fades it in; next/image would wrap it */}
@@ -125,7 +136,7 @@ export function MainMenu() {
       {scene && (
         <div className={`scene-layer${dramatic(scene) && veil ? " closing" : ""}`} key={scene}>
           {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : scene === "sponsors" ? <SponsorsPage onClose={close} /> : scene === "timeline" ? <Timeline onClose={() => fadeTo("")} />
-            : scene === "coconut" ? <CoconutPuzzle index={puzzle} from={letterFrom} onClose={close} /> : <InfoScene title={scene} onClose={close} />}
+            : scene === "coconut" ? <CoconutPuzzle index={puzzle} from={letterFrom} onClose={close} /> : scene === "bug" ? <BugReport from={reportFrom} onClose={close} /> : <InfoScene title={scene} onClose={close} />}
         </div>
       )}
       {loading && <LoadingScreen tip={tip} />}
