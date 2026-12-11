@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { WantedPopup } from "@/features/easter-eggs/WantedPopup";
+import { WantedStars } from "@/features/easter-eggs/WantedStars";
+import { CrashReport } from "@/features/easter-eggs/CrashReport";
+import { FloatingLetter } from "@/components/ui/FloatingLetter";
+import { addStar, resetStars, setWanted, useWantedStars } from "@/features/easter-eggs/wanted";
 import { HACKNITR_NAV, SPONSORS, TIER_METADATA, getSponsorsByTier } from "../data/sponsors";
 import { HackNitrHeader } from "../components/city/HackNitrHeader";
 import { AnimatedClouds } from "../components/city/AnimatedClouds";
@@ -54,9 +59,79 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
   const palmsY = useTransform(scrollYProgress, [0, 1], ["0%", "-7%"]);
   const heroTitleY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
 
+  // Hidden wanted level: first tap damages the helicopter, second sends it down.
+  const stars = useWantedStars();
+  const [busted, setBusted] = useState(false);
+  const [heliHits, setHeliHits] = useState(0);
+  const heliHitsRef = useRef(0);
+  const [crashed, setCrashed] = useState(false);
+  const [gone, setGone] = useState(false);
+  const [report, setReport] = useState<{ from: DOMRect } | null>(null);
+  // Where the Herald's letter floats over the wreck, in skyline-stage pixels, until it is clicked.
+  const [letter, setLetter] = useState<{ x: number; y: number } | null>(null);
+  const [crashCount, setCrashCount] = useState(0);
+  const regrowTimer = useRef<ReturnType<typeof setTimeout> | 0>(0);
+  const reportTimer = useRef<ReturnType<typeof setTimeout> | 0>(0);
+  useEffect(
+    () => () => {
+      if (regrowTimer.current) clearTimeout(regrowTimer.current);
+      if (reportTimer.current) clearTimeout(reportTimer.current);
+    },
+    [],
+  );
+  const hitHelicopter = () => {
+    if (heliHitsRef.current >= 2) return;
+    heliHitsRef.current += 1;
+    const hits = heliHitsRef.current;
+    setHeliHits(hits);
+    if (hits === 1) {
+      addStar();
+      return;
+    }
+    // Second hit: five stars immediately, then the scripted crash (AnimatedHelicopter).
+    setWanted(5);
+    setBusted(true);
+    setCrashCount((count) => count + 1);
+    setCrashed(true);
+  };
+
+  // Exactly the coconut on the menu (CoconutPalm): 300ms after the wreck comes to rest the letter springs
+  // up out of it and floats, the wreck staying put underneath. Clicking the letter opens the Herald and the
+  // wreck shrinks away; the helicopter comes back 1400ms later, hidden behind the page.
+  const wreckSettled = (wreck: DOMRect) => {
+    const stage = heroRef.current?.getBoundingClientRect();
+    if (reportTimer.current) clearTimeout(reportTimer.current);
+    reportTimer.current = setTimeout(() => {
+      reportTimer.current = 0;
+      if (!stage) return;
+      // The letter's spring-up (letter-emerge) starts 34% of its width left of it and 215% of its height
+      // below, so put it where that start lands on the wreck, as the coconut's lands on the cracked halves.
+      const w = Math.min(56, Math.max(38, innerWidth * 0.036));
+      setLetter({
+        x: wreck.left + wreck.width / 2 - stage.left + 0.34 * w,
+        y: wreck.top + wreck.height / 2 - stage.top - 2.15 * w * (84 / 120),
+      });
+    }, 300);
+  };
+
+  const openLetter = (from: DOMRect) => {
+    setLetter(null);
+    setReport({ from });
+    setGone(true);
+    if (regrowTimer.current) clearTimeout(regrowTimer.current);
+    regrowTimer.current = setTimeout(() => {
+      regrowTimer.current = 0;
+      setCrashed(false);
+      setGone(false);
+      setHeliHits(0);
+      heliHitsRef.current = 0;
+    }, 1400);
+  };
+
   const content = (
     <div className={`vc-app ${onClose ? "vc-app--overlay" : "vc-app--route"}`}>
       <HackNitrHeader onClose={onClose} scrollContainerRef={scrollContainerRef} />
+      {!busted && <WantedStars stars={stars} />}
 
       <main>
         {/* ================================================================
@@ -75,7 +150,13 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
 
           {/* Layer 2: Independent flying helicopter & curved-flight bird flocks */}
           <AnimatedBirds />
-          <AnimatedHelicopter />
+          <AnimatedHelicopter onHit={hitHelicopter} onSettle={wreckSettled} hits={heliHits} crashed={crashed} gone={gone} />
+          {letter && (
+            <FloatingLetter
+              style={{ left: letter.x, top: letter.y, width: "clamp(38px, 3.6vw, 56px)", zIndex: 20 }}
+              onOpen={openLetter}
+            />
+          )}
 
           {/* Layer 4 & 5: Cleaned cityscape plate + window lights + 22 sponsor billboards */}
           <motion.div className="vc-layer-city" style={{ y: skylineY }}>
@@ -246,6 +327,16 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
           </section>
         </div>
       </main>
+      {busted && (
+        <WantedPopup
+          onDone={() => {
+            // Only the stars: the wreck stays until its letter is opened (openLetter).
+            setBusted(false);
+            resetStars();
+          }}
+        />
+      )}
+      {report && <CrashReport incident={crashCount} from={report.from} onClose={() => setReport(null)} />}
     </div>
   );
 

@@ -18,15 +18,10 @@ const trainH = art.train[1] * k, win = train.window, winW = win.right - win.left
 export type LayerSlot = (img: ReactElement<{ src: string }>, box: CSSProperties) => ReactNode;
 
 // The scene stacked from the layers in src/content/scene-layout.ts, plus the moving train and birds, all in % of the 2560x1440 art box.
-export function LivingScene({ variant, slots }: { variant: "scene" | "backdrop"; slots?: Record<string, LayerSlot> }) {
+export function LivingScene({ variant, slots, children }: { variant: "scene" | "backdrop"; slots?: Record<string, LayerSlot>; children?: ReactNode }) {
   const { items, birds } = layout[variant];
   return (
     <div className="living" aria-hidden="true">
-      {variant === "scene" && (
-        <svg width="0" height="0" className="living-defs">
-          <filter id="living-mblur" x="-20%" width="140%"><feGaussianBlur stdDeviation="14 0" /></filter>
-        </svg>
-      )}
       <div className="living-art">
         {items.map((item, i) => {
           if (item === "track") {
@@ -38,9 +33,6 @@ export function LivingScene({ variant, slots }: { variant: "scene" | "backdrop";
             return (
               <div key={i} className="living-track" style={{ left: pct(win.left, W), width: pct(winW, W), top: pct(railY - trainH - 10, H), height: pct(trainH + 10, H) }}>
                 <div className="living-train" style={{ width: pct(train.width, winW), "--from": "-101%", "--to": pct(winW + 10, train.width), "--rest": pct(Math.min(winW - train.width, 900), train.width) } as Vars}>
-                  {/* motion blur: horizontally blurred copies trailing the train, faded in while it is fast */}
-                  <img className="living-smear living-smear--far" src={`${dir}train.webp`} alt="" width={art.train[0]} height={art.train[1]} />
-                  <img className="living-smear" src={`${dir}train.webp`} alt="" width={art.train[0]} height={art.train[1]} />
                   <img src={`${dir}train.webp`} alt="" width={art.train[0]} height={art.train[1]} />
                 </div>
               </div>
@@ -75,6 +67,7 @@ export function LivingScene({ variant, slots }: { variant: "scene" | "backdrop";
               }} />
           );
         })}
+        {children}
       </div>
       <div className="living-grain" />
     </div>

@@ -1,0 +1,30 @@
+/* Boot screen: charcoal, a white slanted HN with a blue/red colour-split glow, 8 outlined stars that fill as assets load, a spinner bottom-right. */
+.loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#111;color:var(--white);transition:opacity .8s ease,visibility 0s .8s}
+.loader.is-leaving{opacity:0;visibility:hidden}
+
+.loader-badge{position:relative;width:min(26vmin,190px);aspect-ratio:220/170;will-change:transform,opacity;animation:loader-in 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes loader-in{from{opacity:0;transform:scale(.9)}}
+.loader-badge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* Colour-split glow: each copy is blurred once (its own GPU layer), then only moved and faded, so the motion costs no repaints. */
+.loader-glow{filter:blur(7px);will-change:transform,opacity}
+.loader-glow--blue{color:rgb(40 40 255);animation:loader-blue 2.5s ease-in-out infinite alternate} /* 2.5s each way = one 5s loop */
+.loader-glow--red{color:rgb(235 25 60);animation:loader-red 2.5s ease-in-out infinite alternate}
+@keyframes loader-blue{from{transform:translate(-10px,-6px) scale(1.04);opacity:1}to{transform:translate(-1px,0) scale(1);opacity:.3}}
+@keyframes loader-red{from{transform:translate(1px,0) scale(1);opacity:.3}to{transform:translate(10px,7px) scale(1.04);opacity:1}}
+.loader-glow .loader-hn{fill:currentColor}
+.loader-glow .loader-star{fill:none;stroke:currentColor}
+.loader-glow .loader-star.is-lit{fill:currentColor}
+.loader-hn{font:400 112px var(--font-anton),Impact,sans-serif;fill:#fff;transform:skewX(-12deg);transform-box:fill-box;transform-origin:center}
+.loader-star{fill:#111;stroke:#fff;stroke-width:2.2;stroke-linejoin:miter;transform-box:fill-box;transform-origin:center;transition:fill .35s ease}
+.loader-star.is-lit{fill:#fff}
+.is-leaving .loader-badge{transform:scale(1.06);transition:transform .8s ease}
+
+/* bottom-right corner spinner, the classic console-game loading cue */
+.loader-spin{position:absolute;right:clamp(20px,4vw,56px);bottom:clamp(20px,4vh,48px);display:flex;align-items:center;gap:12px;font:600 14px/1 var(--font-barlow),sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgb(255 255 255/.7)}
+.loader-spin i{width:22px;height:22px;border-radius:50%;border:3px solid rgb(255 255 255/.15);border-top-color:var(--white);animation:loader-turn .9s linear infinite;will-change:transform}
+@keyframes loader-turn{to{transform:rotate(1turn)}}
+
+/* the page under the loader is fully covered: pause its animations (train blur, grain, birds) so they cost nothing until it lifts */
+html.is-loading .opening *,html.is-loading .opening *::before,html.is-loading .opening *::after{animation-play-state:paused!important}
+
+@media(prefers-reduced-motion:reduce){.loader *{animation:none!important}.loader-spin i{border-top-color:rgb(255 255 255/.15)}}

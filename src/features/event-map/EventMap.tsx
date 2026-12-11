@@ -1,9 +1,8 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { events, places, types, type EventType, type HackEvent } from "@/content/events";
+import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { events, places, type EventType, type HackEvent } from "@/content/events";
 import { H, W, layers } from "@/content/nitrkl-map";
-import { home, route } from "./route";
 import "./event-map.css";
 
 const icons: Record<EventType, ReactNode> = {
@@ -41,19 +40,14 @@ const MapArt = memo(function MapArt() {
 type Cam = { z: number; x: number; y: number };
 type View = Cam & { near: boolean }; // near: zoomed in enough to show building labels
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const fmt = (m: number) => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
 const tabs: [string, number][] = [["Day 1", 1], ["Day 2", 2], ["All events", 0]];
 
 export function EventMap({ onClose }: { onClose: () => void }) {
   const viewport = useRef<HTMLDivElement>(null), reticle = useRef<HTMLDivElement>(null), camRef = useRef<Cam>({ z: 1, x: 0, y: 0 }), anim = useRef(0);
   const drag = useRef<{ x: number; y: number; cam: Cam } | null>(null);
   const [cam, setCamState] = useState<View | null>(null);
-  const [day, setDay] = useState(1), [filter, setFilter] = useState<EventType | null>(null), [waypoint, setWaypoint] = useState<HackEvent | null>(null);
-  const [sel, setSel] = useState(events[0].id), [legend, setLegend] = useState(() => matchMedia("(min-width: 901px)").matches);
-  const dayEvents = day ? events.filter((e) => e.day === day) : events;
-  const shown = filter ? dayEvents.filter((e) => e.type === filter) : dayEvents;
-  const current = events.find((e) => e.id === sel) ?? events[0];
-  const path = useMemo(() => waypoint && route(waypoint.x, waypoint.y), [waypoint]);
+  const [day, setDay] = useState(1), [sel, setSel] = useState(events[0].id);
+  const shown = day ? events.filter((e) => e.day === day) : events;
   const setCam = (c: Cam) => { camRef.current = c; setCamState({ ...c, near: c.z > limits().min * 2.3 }); };
 
   const limits = () => {
@@ -89,10 +83,9 @@ export function EventMap({ onClose }: { onClose: () => void }) {
   };
   const zoomCentre = (f: number) => { const L = limits(); zoomAt(L.w / 2, L.h / 2, f); };
 
-  const select = (ev: HackEvent) => { setSel(ev.id); if (filter && ev.type !== filter) setFilter(null); flyTo(ev); };
-  const step = (dir: number) => { const list = shown.length ? shown : dayEvents, i = list.findIndex((e) => e.id === sel); select(list[(i + dir + list.length) % list.length]); };
-  const toggleWaypoint = () => setWaypoint((w) => w?.id === current.id ? null : current);
-  const chooseDay = (d: number) => { const first = (d ? events.find((e) => e.day === d) : undefined) ?? events[0]; setDay(d); setFilter(null); setSel(first.id); flyTo(first); };
+  const select = (ev: HackEvent) => { setSel(ev.id); flyTo(ev); };
+  const step = (dir: number) => { const i = shown.findIndex((e) => e.id === sel); select(shown[(i + dir + shown.length) % shown.length]); };
+  const chooseDay = (d: number) => { const first = (d ? events.find((e) => e.day === d) : undefined) ?? events[0]; setDay(d); setSel(first.id); flyTo(first); };
 
   // Mount-only: camera setup, wheel zoom and resize; the handlers read live values through camRef.
   useEffect(() => {
@@ -109,13 +102,10 @@ export function EventMap({ onClose }: { onClose: () => void }) {
 
   useEffect(() => { // re-bound every render so handlers see current state
     const key = (e: KeyboardEvent) => {
-      const onControl = (e.target as Element | null)?.closest?.("button");
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); }
       else if (e.key === "+" || e.key === "=") zoomCentre(1.4);
       else if (e.key === "-" || e.key === "_") zoomCentre(1 / 1.4);
-      else if (e.key === "l" || e.key === "L") setLegend((v) => !v);
-      else if (e.key === "Enter" && !onControl) toggleWaypoint();
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -132,7 +122,6 @@ export function EventMap({ onClose }: { onClose: () => void }) {
     const d = drag.current; if (d) setCam(clamp({ ...d.cam, x: d.cam.x + e.clientX - d.x, y: d.cam.y + e.clientY - d.y }));
   };
   const up = () => { drag.current = null; };
-  const counts = dayEvents.reduce<Partial<Record<EventType, number>>>((m, e) => ({ ...m, [e.type]: (m[e.type] || 0) + 1 }), {});
 
   return (
     <section className="emap" aria-label="Event map">
@@ -140,15 +129,8 @@ export function EventMap({ onClose }: { onClose: () => void }) {
         {cam && (
           <div className="emap-world" style={{ transform: `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`, "--z": cam.z } as CSSProperties}>
             <MapArt />
-            {path && (
-              <svg className="emap-route" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-                <polyline className="emap-route-casing" points={path.pts.join(" ")} />
-                <polyline className="emap-route-line" points={path.pts.join(" ")} />
-              </svg>
-            )}
-            <div className="emap-you" style={{ left: home[0], top: home[1] }} aria-hidden="true"><i /></div>
             {shown.map((e, i) => (
-              <button key={e.id} className={`emap-blip t-${e.type}${e.id === sel ? " is-sel" : ""}${waypoint?.id === e.id ? " is-way" : ""}`} style={{ left: e.x, top: e.y, "--i": i } as CSSProperties}
+              <button key={e.id} className={`emap-blip t-${e.type}${e.id === sel ? " is-sel" : ""}`} style={{ left: e.x, top: e.y, "--i": i } as CSSProperties}
                 onClick={() => select(e)} aria-label={`${e.name}, day ${e.day}, time ${e.time}, venue ${e.venue}`} aria-pressed={e.id === sel}>
                 <span className="emap-blip-in"><Icon type={e.type} /></span><span className="emap-tip">{e.name}</span>
               </button>
@@ -167,50 +149,14 @@ export function EventMap({ onClose }: { onClose: () => void }) {
         </nav>
       </header>
 
-      <article className="emap-info" aria-live="polite">
-        <header className="emap-info-head" key={sel}><Icon type={current.type} /><h2>{current.name}</h2></header>
-        <dl>
-          <div><dt>Type</dt><dd>{types[current.type]}</dd></div>
-          <div><dt>Day</dt><dd>{current.day}</dd></div>
-          <div><dt>Time</dt><dd>{current.time}</dd></div>
-          <div><dt>Venue</dt><dd>{current.venue}</dd></div>
-          {waypoint && path && <div className="is-way"><dt>Waypoint</dt><dd>{waypoint.name} · {fmt(path.m)}</dd></div>}
-        </dl>
-        <p>{current.description}</p>
-        <div className="emap-info-actions">
-          <button aria-label="Previous event" onClick={() => step(-1)}>‹</button>
-          <button className="emap-way" onClick={toggleWaypoint}>{waypoint?.id === current.id ? "Remove waypoint" : "Set waypoint"}</button>
-          <button aria-label="Next event" onClick={() => step(1)}>›</button>
-        </div>
-      </article>
-
-      {legend && (
-        <aside className="emap-legend" aria-label="Legend">
-          <h2>Legend</h2>
-          <ul>
-            {(Object.keys(counts) as EventType[]).map((t) => (
-              <li key={t}>
-                <button className={`t-${t}`} aria-pressed={filter === t} onClick={() => setFilter((f) => f === t ? null : t)}>
-                  <span className="emap-blip-in"><Icon type={t} /></span>{types[t]}<span className="emap-count">{counts[t]}</span>
-                </button>
-              </li>
-            ))}
-            <li className="emap-legend-you"><span><i /></span>You are here</li>
-          </ul>
-        </aside>
-      )}
-
       <div className="emap-zoom">
         <button aria-label="Zoom in" onClick={() => zoomCentre(1.4)}>+</button>
         <button aria-label="Zoom out" onClick={() => zoomCentre(1 / 1.4)}>−</button>
-        <button aria-label={legend ? "Hide legend" : "Show legend"} onClick={() => setLegend((v) => !v)}>≡</button>
       </div>
 
       <ul className="emap-keys" aria-label="Controls">
-        <li>Set Waypoint <kbd>Enter</kbd></li>
         <li>Events <kbd>←</kbd><kbd>→</kbd></li>
         <li>Zoom <kbd>Scroll</kbd></li>
-        <li>Legend <kbd>L</kbd></li>
         <li>Back <kbd>Esc</kbd></li>
       </ul>
       <p className="emap-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors</p>
