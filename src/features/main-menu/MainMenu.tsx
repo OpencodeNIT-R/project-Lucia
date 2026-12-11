@@ -5,6 +5,9 @@ import { LivingScene } from "@/components/scene/LivingScene";
 import { EventMap } from "@/features/event-map/EventMap";
 import { Timeline } from "@/features/timeline/Timeline";
 import { GalleryExperience } from "@/features/gallery/components/GalleryExperience";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { AboutBoard } from "@/features/about-board/AboutBoard";
+import { AboutEditorial } from "@/features/about-board/AboutEditorial";
 import { SponsorsPage } from "@/features/sponsors/pages/SponsorsPage";
 import { CoconutPalm } from "@/features/coconut/CoconutPalm";
 import { CoconutPuzzle } from "@/features/coconut/CoconutPuzzle";
@@ -83,7 +86,13 @@ export function MainMenu() {
     if (target === "EVENT MAP") return fadeTo("map");
     if (target === "TIMELINE") return fadeTo("timeline");
     const selected =
-      target === "GALLERY" ? "gallery" : target === "SPONSORS" ? "sponsors" : target;
+      target === "GALLERY"
+        ? "gallery"
+        : target === "SPONSORS"
+          ? "sponsors"
+          : target === "ABOUT HACKNITR"
+            ? "about"
+            : target;
     setTip(tips[Math.floor(Math.random() * tips.length)]); setLoading(true);
     requestAnimationFrame(() => requestAnimationFrame(() => { setScene(selected); setLoading(false); }));
   };
@@ -124,7 +133,22 @@ export function MainMenu() {
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
         <div className={`scene-layer${dramatic(scene) && veil ? " closing" : ""}`} key={scene}>
-          {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : scene === "sponsors" ? <SponsorsPage onClose={close} /> : scene === "timeline" ? <Timeline onClose={() => fadeTo("")} />
+          {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : scene === "about" ? (
+            <section className="scene flex h-full flex-col overflow-y-auto bg-[#06050d] !p-0">
+              <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 pt-8 pb-10 sm:px-6">
+                <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-4">
+                  <div>
+                    <p className="text-xs font-medium tracking-[0.18em] text-[var(--yellow)] uppercase">OpenCode Presents • NIT Rourkela</p>
+                    <h2 className="mt-1! text-4xl! leading-none font-normal tracking-wide text-white uppercase sm:!text-5xl">About HackNITR <span className="text-[var(--pink)]">8.0</span></h2>
+                  </div>
+                  <button type="button" className="back" onClick={close}>← MAIN MENU <kbd>ESC</kbd></button>
+                </header>
+                <AboutBoard />
+                <AboutEditorial />
+              </div>
+              <SiteFooter />
+            </section>
+          ) : scene === "sponsors" ? <SponsorsPage onClose={close} /> : scene === "timeline" ? <Timeline onClose={() => fadeTo("")} />
             : scene === "coconut" ? <CoconutPuzzle index={puzzle} from={letterFrom} onClose={close} /> : <InfoScene title={scene} onClose={close} />}
         </div>
       )}
